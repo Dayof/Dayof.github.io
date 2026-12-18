@@ -1,0 +1,1091 @@
+<!DOCTYPE html><html dir="ltr" lang="pt-BR" class="overflow-y-scroll motion-safe:scroll-smooth"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="canonical" href="https://dayof.github.io/pt/posts/opencode-go-subagents/"><link rel="alternate" hreflang="pt-BR" href="https://dayof.github.io/pt/posts/opencode-go-subagents/"><link rel="alternate" hreflang="en" href="https://dayof.github.io/posts/opencode-go-subagents/"><link rel="alternate" hreflang="x-default" href="https://dayof.github.io/posts/opencode-go-subagents/"><meta name="generator" content="Astro v7.4.12"><!-- Font --><style>@font-face{font-family:"Space Grotesk-e38b023a3be1882f";src:url("/assets/fonts/68c4c61e5cf389d9.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:500;font-style:normal;}@font-face{font-family:"Space Grotesk-e38b023a3be1882f";src:url("/assets/fonts/68c4c61e5cf389d9.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:700;font-style:normal;}@font-face{font-family:"Space Grotesk-e38b023a3be1882f fallback: Arial";src:local("Arial");font-display:swap;font-weight:500;font-style:normal;size-adjust:109.4659%;ascent-override:89.891%;descent-override:26.675%;line-gap-override:0%;}@font-face{font-family:"Space Grotesk-e38b023a3be1882f fallback: Arial Bold";src:local("Arial Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:101.6708%;ascent-override:96.7829%;descent-override:28.7201%;line-gap-override:0%;}:root{--font-space-grotesk:"Space Grotesk-e38b023a3be1882f","Space Grotesk-e38b023a3be1882f fallback: Arial","Space Grotesk-e38b023a3be1882f fallback: Arial Bold",sans-serif;}</style><style>@font-face{font-family:Inter-d73c62fb53597cf0;src:url("/assets/fonts/bf8887ab33ce7a1e.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:400;font-style:normal;}@font-face{font-family:Inter-d73c62fb53597cf0;src:url("/assets/fonts/bf8887ab33ce7a1e.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:500;font-style:normal;}@font-face{font-family:Inter-d73c62fb53597cf0;src:url("/assets/fonts/bf8887ab33ce7a1e.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:600;font-style:normal;}@font-face{font-family:"Inter-d73c62fb53597cf0 fallback: Arial";src:local("Arial");font-display:swap;font-weight:400;font-style:normal;size-adjust:107.1194%;ascent-override:90.4365%;descent-override:22.518%;line-gap-override:0%;}@font-face{font-family:"Inter-d73c62fb53597cf0 fallback: Arial";src:local("Arial");font-display:swap;font-weight:500;font-style:normal;size-adjust:107.1194%;ascent-override:90.4365%;descent-override:22.518%;line-gap-override:0%;}@font-face{font-family:"Inter-d73c62fb53597cf0 fallback: Arial";src:local("Arial");font-display:swap;font-weight:600;font-style:normal;size-adjust:107.1194%;ascent-override:90.4365%;descent-override:22.518%;line-gap-override:0%;}:root{--font-inter:Inter-d73c62fb53597cf0,"Inter-d73c62fb53597cf0 fallback: Arial",sans-serif;}</style><link rel="preload" href="/assets/fonts/bf8887ab33ce7a1e.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"IBM Plex Mono-7f803a8350dd630b";src:url("/assets/fonts/c7badacef09f3c2d.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:400;font-style:normal;}@font-face{font-family:"IBM Plex Mono-7f803a8350dd630b";src:url("/assets/fonts/d24207bc4518df49.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:500;font-style:normal;}@font-face{font-family:"IBM Plex Mono-7f803a8350dd630b fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.9837%;ascent-override:102.5167%;descent-override:27.5045%;}@font-face{font-family:"IBM Plex Mono-7f803a8350dd630b fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:500;font-style:normal;size-adjust:99.9837%;ascent-override:102.5167%;descent-override:27.5045%;}:root{--font-plex-mono:"IBM Plex Mono-7f803a8350dd630b","IBM Plex Mono-7f803a8350dd630b fallback: Courier New",monospace;}</style><!-- Primary meta --><title>Os 8 subagentes do OpenCode que eu uso no plano Go de US$ 10 | Dayanne Fernandes</title><meta name="title" content="Os 8 subagentes do OpenCode que eu uso no plano Go de US$ 10 | Dayanne Fernandes"><meta name="description" content="Meus 8 arquivos de subagente do OpenCode, prontos para copiar, e a conta de franquia por trás de cada modelo."><meta name="author" content="Dayanne Fernandes"><link rel="sitemap" href="/sitemap-index.xml"><!-- Open Graph --><meta property="og:type" content="article"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="Dayanne Fernandes"><meta property="og:title" content="Os 8 subagentes do OpenCode que eu uso no plano Go de US$ 10 | Dayanne Fernandes"><meta property="og:description" content="Meus 8 arquivos de subagente do OpenCode, prontos para copiar, e a conta de franquia por trás de cada modelo."><meta property="og:url" content="https://dayof.github.io/pt/posts/opencode-go-subagents/"><meta property="og:image" content="https://dayof.github.io/pt/posts/opencode-go-subagents/index.png"><!-- Twitter / X --><meta property="twitter:card" content="summary_large_image"><meta property="twitter:url" content="https://dayof.github.io/pt/posts/opencode-go-subagents/"><meta property="twitter:title" content="Os 8 subagentes do OpenCode que eu uso no plano Go de US$ 10 | Dayanne Fernandes"><meta property="twitter:description" content="Meus 8 arquivos de subagente do OpenCode, prontos para copiar, e a conta de franquia por trás de cada modelo."><meta property="twitter:image" content="https://dayof.github.io/pt/posts/opencode-go-subagents/index.png"><!-- RSS autodiscovery --><link rel="alternate" type="application/rss+xml" title="Dayanne Fernandes" href="https://dayof.github.io/pt/rss.xml"><!-- Filled at runtime by theme.ts to match the current background colour --><meta name="theme-color" content=""><!-- Extra head content injected by child layouts (e.g. JSON-LD, article meta) --><meta property="article:published_time" content="2026-12-18T01:30:00.000Z"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Os 8 subagentes do OpenCode que eu uso no plano Go de US$ 10 | Dayanne Fernandes","image":"https://dayof.github.io/pt/posts/opencode-go-subagents/index.png","datePublished":"2026-12-18T01:30:00.000Z","author":[{"@type":"Person","name":"Dayanne Fernandes","url":"https://x.com/dayoffdev"}]}</script><!--
+      Inline FOUC-prevention script: sets data-theme on <html> before
+      the browser paints. Runs synchronously, no defer/async.
+    --><script>
+      (function () {
+        const stored = localStorage.getItem("theme");
+        const prefersDark = window.matchMedia(
+          "(prefers-color-scheme: dark)"
+        ).matches;
+        const theme = stored ?? (prefersDark ? "dark" : "light");
+        const root = document.firstElementChild;
+        root?.setAttribute("data-theme", theme);
+        root?.classList.toggle("dark", theme === "dark");
+        // Expose value so theme.ts can skip re-detection.
+        window.__theme = { value: theme };
+      })();
+    </script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/assets/ClientRouter.astro_astro_type_script_index_0_lang.CnDxeVtR.js"></script><!-- Visit counts, without cookies. data-domains keeps local previews out. --><script defer src="https://cloud.umami.is/script.js" data-website-id="ee9ab8a2-706e-4061-8496-dcdd98210e8e" data-domains="dayof.github.io"></script><link rel="stylesheet" href="/assets/Footer.txCIi0KA.css"><link rel="stylesheet" href="/assets/search.DvtA733I.css"><link rel="stylesheet" href="/assets/_...CVT8B135.css"><style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media (prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),[data-astro-transition-scope]{animation:none!important}}
+</style><style>[data-astro-transition-scope="astro-bztu2lml-1"] { view-transition-name: opencode; }@layer astro { ::view-transition-old(opencode) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(opencode) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(opencode) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(opencode) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-bztu2lml-2"] { view-transition-name: subagents; }@layer astro { ::view-transition-old(subagents) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(subagents) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(subagents) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(subagents) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><link rel="stylesheet" href="/assets/OpenCodeRoutingMap.Dgfv1FfT.css"></head><body class="bg-background font-app text-foreground selection:bg-accent/75 selection:text-accent-foreground flex min-h-svh flex-col"><a id="skip-to-content" href="#main-content" class="bg-background text-accent absolute inset-s-16 -top-full z-50 px-3 py-2 backdrop-blur-lg transition-all focus:top-4">Ir para o conteúdo</a><header class="app-layout flex flex-col items-center justify-between sm:flex-row"><div class="border-border bg-background relative flex w-full items-baseline justify-between border-b py-4 sm:items-center sm:py-6"><a href="/pt/" class="absolute py-2 sm:static sm:my-auto" aria-label="Dayanne Fernandes"><svg width="878.88" height="96" viewBox="0 0 878.88 96" aria-hidden="true" class="h-5 w-auto max-[22rem]:h-4 dark:hidden"><path fill="#0c2825" d="M25.92 74.3q-5.66 0-10.61-2.83-4.94-2.83-7.92-8.3-2.97-5.47-2.97-13.25v-1.54q0-7.77 2.97-13.24 2.98-5.48 7.87-8.31Q20.16 24 25.92 24q4.32 0 7.25 1.01t4.75 2.54q1.82 1.54 2.78 3.27h1.73V5.76h12.1v67.2H42.62V67.2H40.9q-1.64 2.69-5.04 4.9-3.41 2.2-9.94 2.2m3.65-10.56q5.57 0 9.31-3.6t3.74-10.51v-.96q0-6.91-3.69-10.51-3.7-3.6-9.36-3.6-5.57 0-9.31 3.6-3.75 3.6-3.75 10.51v.96q0 6.91 3.75 10.51 3.74 3.6 9.31 3.6m50.3 10.56q-5.09 0-9.12-1.77-4.03-1.78-6.38-5.19-2.35-3.4-2.35-8.3t2.35-8.21 6.53-4.99q4.17-1.68 9.55-1.68H93.5v-2.69q0-3.36-2.11-5.52t-6.72-2.16q-4.51 0-6.72 2.07-2.21 2.06-2.88 5.32l-11.13-3.74q1.15-3.65 3.69-6.67 2.55-3.03 6.82-4.9T84.86 24q9.41 0 14.88 4.7 5.48 4.71 5.48 13.64V60.1q0 2.88 2.68 2.88h3.84v9.98h-8.06q-3.55 0-5.86-1.73-2.3-1.73-2.3-4.61v-.09H93.7q-.39 1.15-1.73 3.02-1.35 1.87-4.23 3.31t-7.87 1.44m2.11-9.79q5.09 0 8.31-2.83 3.21-2.83 3.21-7.54v-.96H81.31q-3.36 0-5.28 1.44t-1.92 4.04q0 2.59 2.02 4.22 2.01 1.63 5.85 1.63m69.51 27.65h-29.95V81.6h25.92q2.68 0 2.68-2.88v-12h-1.72q-.77 1.63-2.4 3.26-1.64 1.64-4.42 2.69-2.78 1.06-7.1 1.06-5.57 0-9.75-2.55-4.17-2.54-6.48-7.05-2.3-4.51-2.3-10.37V25.34h12.09V52.8q0 5.38 2.64 8.06 2.64 2.69 7.54 2.69 5.57 0 8.64-3.69 3.07-3.7 3.07-10.32v-24.2h12.1v56.07q0 4.89-2.88 7.82t-7.68 2.93m35.9-17.86q-5.09 0-9.12-1.77-4.03-1.78-6.38-5.19-2.35-3.4-2.35-8.3t2.35-8.21 6.53-4.99q4.17-1.68 9.55-1.68h13.05v-2.69q0-3.36-2.11-5.52t-6.72-2.16q-4.51 0-6.72 2.07-2.21 2.06-2.88 5.32l-11.13-3.74q1.15-3.65 3.69-6.67 2.55-3.03 6.82-4.9T192.38 24q9.41 0 14.88 4.7 5.48 4.71 5.48 13.64V60.1q0 2.88 2.68 2.88h3.84v9.98h-8.06q-3.55 0-5.86-1.73-2.3-1.73-2.3-4.61v-.09h-1.82q-.39 1.15-1.73 3.02-1.35 1.87-4.23 3.31t-7.87 1.44m2.11-9.79q5.09 0 8.31-2.83 3.21-2.83 3.21-7.54v-.96h-12.19q-3.36 0-5.28 1.44t-1.92 4.04q0 2.59 2.02 4.22 2.01 1.63 5.85 1.63m47.81 8.45h-12.09V25.34h11.9v6.24h1.73q1.15-2.49 4.32-4.75 3.17-2.25 9.6-2.25 5.57 0 9.74 2.54 4.18 2.54 6.48 7.01 2.31 4.46 2.31 10.41v28.42h-12.1V45.5q0-5.37-2.64-8.06t-7.54-2.69q-5.56 0-8.64 3.7-3.07 3.69-3.07 10.32zm56.26 0h-12.1V25.34h11.91v6.24h1.72q1.16-2.49 4.32-4.75 3.17-2.25 9.6-2.25 5.57 0 9.75 2.54 4.17 2.54 6.48 7.01 2.3 4.46 2.3 10.41v28.42h-12.09V45.5q0-5.37-2.64-8.06t-7.54-2.69q-5.57 0-8.64 3.7-3.07 3.69-3.07 10.32zm65.85 1.34q-7.1 0-12.52-3.02-5.43-3.02-8.45-8.54-3.03-5.52-3.03-13.01v-1.15q0-7.49 2.98-13.01t8.35-8.55Q352.13 24 359.23 24q7.01 0 12.19 3.12 5.19 3.12 8.07 8.64t2.88 12.82v4.12h-34.66q.19 4.9 3.65 7.97t8.45 3.07q5.09 0 7.49-2.2 2.4-2.21 3.64-4.9l9.89 5.18q-1.34 2.5-3.89 5.43-2.54 2.93-6.76 4.99-4.23 2.06-10.76 2.06m-11.61-30.62h22.27q-.38-4.13-3.31-6.62-2.93-2.5-7.63-2.5-4.9 0-7.78 2.5-2.88 2.49-3.55 6.62m106.37 29.28h-12.1V35.33h-12.1v-9.99h12.1v-8.83q0-4.89 2.93-7.82t7.63-2.93h12.48v9.98h-8.26q-2.68 0-2.68 2.88v6.72h12.48v9.99h-12.48zm39.16 1.34q-7.1 0-12.52-3.02-5.43-3.02-8.45-8.54-3.03-5.52-3.03-13.01v-1.15q0-7.49 2.98-13.01t8.35-8.55Q486.05 24 493.15 24q7.01 0 12.19 3.12 5.19 3.12 8.07 8.64t2.88 12.82v4.12h-34.66q.19 4.9 3.65 7.97t8.45 3.07q5.09 0 7.49-2.2 2.4-2.21 3.64-4.9l9.89 5.18q-1.34 2.5-3.89 5.43-2.54 2.93-6.76 4.99-4.23 2.06-10.76 2.06m-11.61-30.62H504q-.38-4.13-3.31-6.62-2.93-2.5-7.63-2.5-4.9 0-7.78 2.5-2.88 2.49-3.55 6.62m54.53 29.28h-12.1V25.34h11.9v5.38h1.73q1.06-2.88 3.51-4.22 2.44-1.35 5.71-1.35h5.76V35.9h-5.95q-4.61 0-7.59 2.45-2.97 2.45-2.97 7.54zm35.13 0H559.3V25.34h11.9v6.24h1.73q1.15-2.49 4.32-4.75 3.17-2.25 9.6-2.25 5.57 0 9.74 2.54 4.18 2.54 6.48 7.01 2.31 4.46 2.31 10.41v28.42h-12.1V45.5q0-5.37-2.64-8.06t-7.54-2.69q-5.56 0-8.64 3.7-3.07 3.69-3.07 10.32zm58.95 1.34q-5.09 0-9.12-1.77-4.04-1.78-6.39-5.19-2.35-3.4-2.35-8.3t2.35-8.21 6.53-4.99 9.55-1.68h13.06v-2.69q0-3.36-2.11-5.52-2.12-2.16-6.72-2.16-4.52 0-6.72 2.07-2.21 2.06-2.88 5.32l-11.14-3.74q1.15-3.65 3.7-6.67 2.54-3.03 6.81-4.9T635.33 24q9.41 0 14.88 4.7 5.47 4.71 5.47 13.64V60.1q0 2.88 2.69 2.88h3.84v9.98h-8.07q-3.55 0-5.85-1.73-2.31-1.73-2.31-4.61v-.09h-1.82q-.38 1.15-1.73 3.02-1.34 1.87-4.22 3.31t-7.87 1.44m2.11-9.79q5.09 0 8.3-2.83 3.22-2.83 3.22-7.54v-.96h-12.19q-3.36 0-5.28 1.44t-1.92 4.04q0 2.59 2.01 4.22 2.02 1.63 5.86 1.63m47.81 8.45h-12.1V25.34h11.9v6.24h1.73q1.15-2.49 4.32-4.75 3.17-2.25 9.6-2.25 5.57 0 9.75 2.54 4.17 2.54 6.48 7.01 2.3 4.46 2.3 10.41v28.42h-12.1V45.5q0-5.37-2.64-8.06t-7.53-2.69q-5.57 0-8.64 3.7-3.07 3.69-3.07 10.32zm63.36 1.34q-5.67 0-10.61-2.83-4.95-2.83-7.92-8.3-2.98-5.47-2.98-13.25v-1.54q0-7.77 2.98-13.24 2.97-5.48 7.87-8.31T743.62 24q4.32 0 7.24 1.01 2.93 1.01 4.76 2.54 1.82 1.54 2.78 3.27h1.73V5.76h12.09v67.2h-11.9V67.2h-1.73q-1.63 2.69-5.04 4.9-3.41 2.2-9.93 2.2m3.64-10.56q5.57 0 9.32-3.6 3.74-3.6 3.74-10.51v-.96q0-6.91-3.7-10.51-3.69-3.6-9.36-3.6-5.56 0-9.31 3.6-3.74 3.6-3.74 10.51v.96q0 6.91 3.74 10.51 3.75 3.6 9.31 3.6m57.22 10.56q-7.1 0-12.53-3.02-5.42-3.02-8.45-8.54-3.02-5.52-3.02-13.01v-1.15q0-7.49 2.98-13.01 2.97-5.52 8.35-8.55Q797.18 24 804.29 24q7.01 0 12.19 3.12t8.06 8.64 2.88 12.82v4.12h-34.65q.19 4.9 3.65 7.97 3.45 3.07 8.44 3.07 5.09 0 7.49-2.2 2.4-2.21 3.65-4.9l9.89 5.18q-1.35 2.5-3.89 5.43t-6.77 4.99q-4.22 2.06-10.75 2.06m-11.62-30.62h22.28q-.39-4.13-3.32-6.62-2.92-2.5-7.63-2.5-4.89 0-7.77 2.5-2.88 2.49-3.56 6.62m62.21 30.62q-9.31 0-15.26-4.03t-7.2-11.52l11.13-2.88q.68 3.36 2.26 5.28t3.94 2.74q2.35.81 5.13.81 4.23 0 6.24-1.48 2.02-1.49 2.02-3.7t-1.92-3.41-6.15-1.97l-2.68-.48q-5-.96-9.12-2.64-4.13-1.68-6.63-4.65-2.49-2.98-2.49-7.68 0-7.11 5.18-10.9T853.15 24q7.97 0 13.25 3.55t6.91 9.31l-11.23 3.46q-.77-3.65-3.12-5.18-2.35-1.54-5.81-1.54-3.45 0-5.28 1.2-1.82 1.2-1.82 3.31 0 2.31 1.92 3.41t5.18 1.68l2.69.48q5.38.96 9.74 2.54 4.37 1.59 6.92 4.52 2.54 2.92 2.54 7.92 0 7.48-5.42 11.56-5.43 4.08-14.55 4.08" /><path fill="#0b6f4d" d="M398.88 92.16h-12.1l28.23-86.4h12.09z" /></svg><svg width="878.88" height="96" viewBox="0 0 878.88 96" aria-hidden="true" class="hidden h-5 w-auto max-[22rem]:h-4 dark:block"><path fill="#f2f0e9" d="M25.92 74.3q-5.66 0-10.61-2.83-4.94-2.83-7.92-8.3-2.97-5.47-2.97-13.25v-1.54q0-7.77 2.97-13.24 2.98-5.48 7.87-8.31Q20.16 24 25.92 24q4.32 0 7.25 1.01t4.75 2.54q1.82 1.54 2.78 3.27h1.73V5.76h12.1v67.2H42.62V67.2H40.9q-1.64 2.69-5.04 4.9-3.41 2.2-9.94 2.2m3.65-10.56q5.57 0 9.31-3.6t3.74-10.51v-.96q0-6.91-3.69-10.51-3.7-3.6-9.36-3.6-5.57 0-9.31 3.6-3.75 3.6-3.75 10.51v.96q0 6.91 3.75 10.51 3.74 3.6 9.31 3.6m50.3 10.56q-5.09 0-9.12-1.77-4.03-1.78-6.38-5.19-2.35-3.4-2.35-8.3t2.35-8.21 6.53-4.99q4.17-1.68 9.55-1.68H93.5v-2.69q0-3.36-2.11-5.52t-6.72-2.16q-4.51 0-6.72 2.07-2.21 2.06-2.88 5.32l-11.13-3.74q1.15-3.65 3.69-6.67 2.55-3.03 6.82-4.9T84.86 24q9.41 0 14.88 4.7 5.48 4.71 5.48 13.64V60.1q0 2.88 2.68 2.88h3.84v9.98h-8.06q-3.55 0-5.86-1.73-2.3-1.73-2.3-4.61v-.09H93.7q-.39 1.15-1.73 3.02-1.35 1.87-4.23 3.31t-7.87 1.44m2.11-9.79q5.09 0 8.31-2.83 3.21-2.83 3.21-7.54v-.96H81.31q-3.36 0-5.28 1.44t-1.92 4.04q0 2.59 2.02 4.22 2.01 1.63 5.85 1.63m69.51 27.65h-29.95V81.6h25.92q2.68 0 2.68-2.88v-12h-1.72q-.77 1.63-2.4 3.26-1.64 1.64-4.42 2.69-2.78 1.06-7.1 1.06-5.57 0-9.75-2.55-4.17-2.54-6.48-7.05-2.3-4.51-2.3-10.37V25.34h12.09V52.8q0 5.38 2.64 8.06 2.64 2.69 7.54 2.69 5.57 0 8.64-3.69 3.07-3.7 3.07-10.32v-24.2h12.1v56.07q0 4.89-2.88 7.82t-7.68 2.93m35.9-17.86q-5.09 0-9.12-1.77-4.03-1.78-6.38-5.19-2.35-3.4-2.35-8.3t2.35-8.21 6.53-4.99q4.17-1.68 9.55-1.68h13.05v-2.69q0-3.36-2.11-5.52t-6.72-2.16q-4.51 0-6.72 2.07-2.21 2.06-2.88 5.32l-11.13-3.74q1.15-3.65 3.69-6.67 2.55-3.03 6.82-4.9T192.38 24q9.41 0 14.88 4.7 5.48 4.71 5.48 13.64V60.1q0 2.88 2.68 2.88h3.84v9.98h-8.06q-3.55 0-5.86-1.73-2.3-1.73-2.3-4.61v-.09h-1.82q-.39 1.15-1.73 3.02-1.35 1.87-4.23 3.31t-7.87 1.44m2.11-9.79q5.09 0 8.31-2.83 3.21-2.83 3.21-7.54v-.96h-12.19q-3.36 0-5.28 1.44t-1.92 4.04q0 2.59 2.02 4.22 2.01 1.63 5.85 1.63m47.81 8.45h-12.09V25.34h11.9v6.24h1.73q1.15-2.49 4.32-4.75 3.17-2.25 9.6-2.25 5.57 0 9.74 2.54 4.18 2.54 6.48 7.01 2.31 4.46 2.31 10.41v28.42h-12.1V45.5q0-5.37-2.64-8.06t-7.54-2.69q-5.56 0-8.64 3.7-3.07 3.69-3.07 10.32zm56.26 0h-12.1V25.34h11.91v6.24h1.72q1.16-2.49 4.32-4.75 3.17-2.25 9.6-2.25 5.57 0 9.75 2.54 4.17 2.54 6.48 7.01 2.3 4.46 2.3 10.41v28.42h-12.09V45.5q0-5.37-2.64-8.06t-7.54-2.69q-5.57 0-8.64 3.7-3.07 3.69-3.07 10.32zm65.85 1.34q-7.1 0-12.52-3.02-5.43-3.02-8.45-8.54-3.03-5.52-3.03-13.01v-1.15q0-7.49 2.98-13.01t8.35-8.55Q352.13 24 359.23 24q7.01 0 12.19 3.12 5.19 3.12 8.07 8.64t2.88 12.82v4.12h-34.66q.19 4.9 3.65 7.97t8.45 3.07q5.09 0 7.49-2.2 2.4-2.21 3.64-4.9l9.89 5.18q-1.34 2.5-3.89 5.43-2.54 2.93-6.76 4.99-4.23 2.06-10.76 2.06m-11.61-30.62h22.27q-.38-4.13-3.31-6.62-2.93-2.5-7.63-2.5-4.9 0-7.78 2.5-2.88 2.49-3.55 6.62m106.37 29.28h-12.1V35.33h-12.1v-9.99h12.1v-8.83q0-4.89 2.93-7.82t7.63-2.93h12.48v9.98h-8.26q-2.68 0-2.68 2.88v6.72h12.48v9.99h-12.48zm39.16 1.34q-7.1 0-12.52-3.02-5.43-3.02-8.45-8.54-3.03-5.52-3.03-13.01v-1.15q0-7.49 2.98-13.01t8.35-8.55Q486.05 24 493.15 24q7.01 0 12.19 3.12 5.19 3.12 8.07 8.64t2.88 12.82v4.12h-34.66q.19 4.9 3.65 7.97t8.45 3.07q5.09 0 7.49-2.2 2.4-2.21 3.64-4.9l9.89 5.18q-1.34 2.5-3.89 5.43-2.54 2.93-6.76 4.99-4.23 2.06-10.76 2.06m-11.61-30.62H504q-.38-4.13-3.31-6.62-2.93-2.5-7.63-2.5-4.9 0-7.78 2.5-2.88 2.49-3.55 6.62m54.53 29.28h-12.1V25.34h11.9v5.38h1.73q1.06-2.88 3.51-4.22 2.44-1.35 5.71-1.35h5.76V35.9h-5.95q-4.61 0-7.59 2.45-2.97 2.45-2.97 7.54zm35.13 0H559.3V25.34h11.9v6.24h1.73q1.15-2.49 4.32-4.75 3.17-2.25 9.6-2.25 5.57 0 9.74 2.54 4.18 2.54 6.48 7.01 2.31 4.46 2.31 10.41v28.42h-12.1V45.5q0-5.37-2.64-8.06t-7.54-2.69q-5.56 0-8.64 3.7-3.07 3.69-3.07 10.32zm58.95 1.34q-5.09 0-9.12-1.77-4.04-1.78-6.39-5.19-2.35-3.4-2.35-8.3t2.35-8.21 6.53-4.99 9.55-1.68h13.06v-2.69q0-3.36-2.11-5.52-2.12-2.16-6.72-2.16-4.52 0-6.72 2.07-2.21 2.06-2.88 5.32l-11.14-3.74q1.15-3.65 3.7-6.67 2.54-3.03 6.81-4.9T635.33 24q9.41 0 14.88 4.7 5.47 4.71 5.47 13.64V60.1q0 2.88 2.69 2.88h3.84v9.98h-8.07q-3.55 0-5.85-1.73-2.31-1.73-2.31-4.61v-.09h-1.82q-.38 1.15-1.73 3.02-1.34 1.87-4.22 3.31t-7.87 1.44m2.11-9.79q5.09 0 8.3-2.83 3.22-2.83 3.22-7.54v-.96h-12.19q-3.36 0-5.28 1.44t-1.92 4.04q0 2.59 2.01 4.22 2.02 1.63 5.86 1.63m47.81 8.45h-12.1V25.34h11.9v6.24h1.73q1.15-2.49 4.32-4.75 3.17-2.25 9.6-2.25 5.57 0 9.75 2.54 4.17 2.54 6.48 7.01 2.3 4.46 2.3 10.41v28.42h-12.1V45.5q0-5.37-2.64-8.06t-7.53-2.69q-5.57 0-8.64 3.7-3.07 3.69-3.07 10.32zm63.36 1.34q-5.67 0-10.61-2.83-4.95-2.83-7.92-8.3-2.98-5.47-2.98-13.25v-1.54q0-7.77 2.98-13.24 2.97-5.48 7.87-8.31T743.62 24q4.32 0 7.24 1.01 2.93 1.01 4.76 2.54 1.82 1.54 2.78 3.27h1.73V5.76h12.09v67.2h-11.9V67.2h-1.73q-1.63 2.69-5.04 4.9-3.41 2.2-9.93 2.2m3.64-10.56q5.57 0 9.32-3.6 3.74-3.6 3.74-10.51v-.96q0-6.91-3.7-10.51-3.69-3.6-9.36-3.6-5.56 0-9.31 3.6-3.74 3.6-3.74 10.51v.96q0 6.91 3.74 10.51 3.75 3.6 9.31 3.6m57.22 10.56q-7.1 0-12.53-3.02-5.42-3.02-8.45-8.54-3.02-5.52-3.02-13.01v-1.15q0-7.49 2.98-13.01 2.97-5.52 8.35-8.55Q797.18 24 804.29 24q7.01 0 12.19 3.12t8.06 8.64 2.88 12.82v4.12h-34.65q.19 4.9 3.65 7.97 3.45 3.07 8.44 3.07 5.09 0 7.49-2.2 2.4-2.21 3.65-4.9l9.89 5.18q-1.35 2.5-3.89 5.43t-6.77 4.99q-4.22 2.06-10.75 2.06m-11.62-30.62h22.28q-.39-4.13-3.32-6.62-2.92-2.5-7.63-2.5-4.89 0-7.77 2.5-2.88 2.49-3.56 6.62m62.21 30.62q-9.31 0-15.26-4.03t-7.2-11.52l11.13-2.88q.68 3.36 2.26 5.28t3.94 2.74q2.35.81 5.13.81 4.23 0 6.24-1.48 2.02-1.49 2.02-3.7t-1.92-3.41-6.15-1.97l-2.68-.48q-5-.96-9.12-2.64-4.13-1.68-6.63-4.65-2.49-2.98-2.49-7.68 0-7.11 5.18-10.9T853.15 24q7.97 0 13.25 3.55t6.91 9.31l-11.23 3.46q-.77-3.65-3.12-5.18-2.35-1.54-5.81-1.54-3.45 0-5.28 1.2-1.82 1.2-1.82 3.31 0 2.31 1.92 3.41t5.18 1.68l2.69.48q5.38.96 9.74 2.54 4.37 1.59 6.92 4.52 2.54 2.92 2.54 7.92 0 7.48-5.42 11.56-5.43 4.08-14.55 4.08" /><path fill="#5fd3a4" d="M398.88 92.16h-12.1l28.23-86.4h12.09z" /></svg></a><nav id="nav-menu" class="flex w-full flex-col items-center sm:ms-2 sm:flex-row sm:justify-end sm:space-x-4 sm:py-0"><div class="flex items-center gap-2 self-end sm:contents"><div role="group" aria-label="Idioma" class="border-border flex items-center overflow-hidden rounded border font-mono text-xs font-medium sm:order-last sm:ms-3"><a href="/posts/opencode-go-subagents/" hreflang="en" lang="en" data-astro-reload class="hover:text-accent px-2 py-1.5"><span aria-hidden="true">EN</span><span class="sr-only">English</span></a><span aria-current="true" class="bg-accent text-background px-2 py-1.5"><span aria-hidden="true">PT</span><span class="sr-only">Português</span></span></div><button id="menu-btn" class="focus-outline p-2 sm:hidden" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-items" data-label-open="Abrir menu" data-label-close="Fechar menu"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="hidden" viewBox="0 0 24 24" id="close-icon"><path stroke="none" d="M0 0h24v24H0z" /><path d="M18 6 6 18M6 6l12 12" /></svg><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="icon icon-tabler icons-tabler-outline icon-tabler-menu-deep" viewBox="0 0 24 24" id="menu-icon"><path stroke="none" d="M0 0h24v24H0z" /><path d="M4 6h16M7 12h13M10 18h10" /></svg></button></div><ul id="menu-items" class="[&amp;&gt;li&gt;a]:hover:text-accent mt-4 hidden w-44 grid-cols-2 place-content-center gap-2 sm:mt-0 sm:flex sm:w-auto sm:gap-x-5 sm:gap-y-0 sm:[&amp;&gt;li]:h-8 [&amp;&gt;li&gt;a]:block [&amp;&gt;li&gt;a]:px-4 [&amp;&gt;li&gt;a]:py-3 [&amp;&gt;li&gt;a]:text-center [&amp;&gt;li&gt;a]:font-medium sm:[&amp;&gt;li&gt;a]:px-2 sm:[&amp;&gt;li&gt;a]:py-1"><li class="col-span-2"><a href="/pt/posts/" class="active-nav">Posts</a></li><li class="col-span-2"><a href="/pt/tags/">Tags</a></li><li class="col-span-2"><a href="/pt/sobre/">Sobre</a></li><li class="col-span-1 flex items-center justify-center"><a href="/pt/search/" title="Busca" aria-label="Busca" class="group inline-flex items-center gap-1 hover:text-accent focus-outline relative size-8"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="absolute top-1/2 left-1/2 size-6 -translate-x-1/2 -translate-y-1/2" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0M21 21l-6-6" /></svg><span class="sr-only">Busca</span></a></li><li class="col-span-1 flex items-center justify-center"><button id="theme-btn" class="focus-outline hover:[&amp;&gt;svg]:stroke-accent relative size-12 p-4 sm:size-8" title="Trocar o tema" aria-label="auto" aria-live="polite"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="absolute top-[50%] left-[50%] translate-[-50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="M12 3h.393a7.5 7.5 0 0 0 7.92 12.446A9 9 0 1 1 12 2.992z" /></svg><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="absolute top-[50%] left-[50%] translate-[-50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="M14.828 14.828a4 4 0 1 0-5.656-5.656 4 4 0 0 0 5.656 5.656M6.343 17.657l-1.414 1.414M6.343 6.343 4.929 4.929M17.657 6.343l1.414-1.414M17.657 17.657l1.414 1.414M4 12H2M12 4V2M20 12h2M12 20v2" /></svg></button></li></ul></nav></div></header><script type="module">function e(){let e=document.querySelector(`#menu-btn`),t=document.querySelector(`#menu-items`),n=document.querySelector(`#menu-icon`),r=document.querySelector(`#close-icon`);if(!e||!t||!n||!r)return;let i=e.dataset.labelOpen??`Open menu`,a=e.dataset.labelClose??`Close menu`;e.addEventListener(`click`,()=>{let o=e.getAttribute(`aria-expanded`)===`true`;e.setAttribute(`aria-expanded`,o?`false`:`true`),e.setAttribute(`aria-label`,o?i:a),t.classList.toggle(`hidden`),t.classList.toggle(`grid`),n.classList.toggle(`hidden`),r.classList.toggle(`hidden`)})}function t(){let e=document.getElementById(`skip-to-content`);e&&e.addEventListener(`click`,e=>{if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0)return;e.preventDefault();let t=document.getElementById(`main-content`);t&&(t.setAttribute(`tabindex`,`-1`),t.addEventListener(`blur`,()=>t.removeAttribute(`tabindex`),{once:!0}),t.focus(),t.scrollIntoView())})}e(),document.addEventListener(`astro:after-swap`,e),t(),document.addEventListener(`astro:after-swap`,t);</script><div class="app-layout flex items-center justify-start"><a id="back-button" href="/pt/" class="group inline-flex items-center gap-1 hover:text-accent focus-outline hover:text-foreground/75 -ms-2 mt-8 mb-2"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="inline-block size-6 rtl:rotate-180" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="m15 6-6 6 6 6" /></svg><span>Voltar</span></a></div><script type="module">function e(){let e=document.querySelector(`#back-button`),t=sessionStorage.getItem(`backUrl`),n=e=>/\/pt(\/|$)/.test(e),r=t!==null&&n(t)===n(window.location.pathname);t&&e&&r&&(e.href=t)}document.addEventListener(`astro:page-load`,e),e();</script><main id="main-content" class="app-layout" data-pagefind-body><h1 style="view-transition-name:ptopencode-go-subagents" class="text-accent inline-block text-2xl font-bold sm:text-3xl">Os 8 subagentes do OpenCode que eu uso no plano Go de US$ 10</h1><div class="my-2 flex items-center gap-2"><div class="text-muted-foreground flex items-center gap-x-2"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="inline-block size-6 min-w-5.5" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM16 3v4M8 3v4M4 11h16M7 14h.013M10.01 14h.005M13.01 14h.005M16.015 14h.005M13.015 17h.005M7.01 17h.005M10.01 17h.005" /></svg><time class="text-sm sm:text-base" datetime="2026-12-18T01:30:00.000Z">17 de dezembro de 2026</time></div><span aria-hidden="true" class="text-muted-foreground max-sm:hidden hidden">|</span></div><div class="post-body mt-8"><aside class="toc-side" data-pagefind-ignore><a href="#article" class="toc-skip">Pular a lista de seções</a><nav aria-labelledby="toc-side-label" data-toc-nav><h2 id="toc-side-label" class="toc-label">Neste post</h2><ol><li><a href="#os-8-agentes">Os 8 agentes</a></li><li><a href="#como-os-limites-do-opencode-go-realmente-funcionam">Como os limites do OpenCode Go realmente funcionam</a></li><li><a href="#a-métrica-que-importa-custo-de-franquia-por-token">A métrica que importa: custo de franquia por token</a></li><li><a href="#hábitos-que-importam-mais-do-que-o-modelo">Hábitos que importam mais do que o modelo</a></li><li><a href="#o-que-eu-não-faria-no-go">O que eu não faria no Go</a></li><li><a href="#ressalvas">Ressalvas</a></li><li><a href="#como-instalar">Como instalar</a></li></ol><button type="button" class="toc-back-to-top" data-back-to-top><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="size-4" viewBox="0 0 24 24" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" /><path d="M12 5v14M16 9l-4-4M8 9l4-4" /></svg>Voltar ao topo</button></nav></aside><script type="module">var e;function t(){e?.(),e=void 0;let t=Array.from(document.querySelectorAll(`[data-toc-nav] a[href^='#']`));if(!t.length)return;let n=[...new Set(t.map(e=>decodeURIComponent(e.hash.slice(1))))].map(e=>document.getElementById(e)).filter(e=>e!==null),r=null,i=0;function a(){i=0;let e=document.documentElement,a=e.scrollTop+innerHeight>=e.scrollHeight-2,o=null;for(let e of n){if(e.getBoundingClientRect().top>96)break;o=e}a&&(o=n[n.length-1]??o);let s=o?.id??null;if(s!==r){r=s;for(let e of t){let t=decodeURIComponent(e.hash.slice(1))===s;t?e.setAttribute(`aria-current`,`true`):e.removeAttribute(`aria-current`);let n=e.closest(`:is(.toc-side, .toc-popover) nav > ol`);if(t&&n&&n.scrollHeight>n.clientHeight){let t=e.offsetTop-n.clientHeight/2,r=matchMedia(`(prefers-reduced-motion: reduce)`).matches;n.scrollTo({top:t,behavior:r?`auto`:`smooth`})}}}}let o=()=>{i||=requestAnimationFrame(a)},s=document.querySelector(`.toc-side [data-back-to-top]`),c=()=>scrollTo(0,0);s?.addEventListener(`click`,c),addEventListener(`scroll`,o,{passive:!0}),addEventListener(`resize`,o),a(),e=()=>{s?.removeEventListener(`click`,c),removeEventListener(`scroll`,o),removeEventListener(`resize`,o),cancelAnimationFrame(i)}}document.addEventListener(`astro:page-load`,t),document.addEventListener(`astro:before-swap`,()=>e?.());</script><article id="article" class="w-full app-prose max-w-app prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)"><p>No plano OpenCode Go de US$ 10 por mês, escolher os modelos dos subagentes só olhando o preço por token é o jeito mais rápido de bater no limite antes do almoço.</p>
+<p>O que realmente trava você no Go é a <strong>franquia mensal em dólar de cada modelo dividida pelo preço por token</strong>. Um modelo barato por milhão de tokens ainda pode secar sua janela de 5 horas se a franquia dele for de US$ 15 em vez de US$ 100.</p>
+<p>Eu analisei o catálogo ao vivo do Go e montei um conjunto enxuto de 8 subagentes em cima dessa conta. Estes são os arquivos reais que eu uso. Copie e mude o que quiser.</p>
+<a class="download" href="../../../posts/opencode-go-subagents/opencode-agents.zip" download>Baixar os 8 arquivos de agente (.zip)</a>
+<dl class="not-prose my-7 grid grid-cols-3 gap-4" data-astro-cid-mofrftzv><div class="border-border flex flex-col-reverse border-t pt-3" data-astro-cid-mofrftzv><dt class="text-muted-foreground text-sm" data-astro-cid-mofrftzv>plano Go / mês</dt><dd class="text-foreground font-display text-3xl font-bold sm:text-4xl" data-astro-cid-mofrftzv>US$ 10</dd></div><div class="border-border flex flex-col-reverse border-t pt-3" data-astro-cid-mofrftzv><dt class="text-muted-foreground text-sm" data-astro-cid-mofrftzv>subagentes</dt><dd class="text-foreground font-display text-3xl font-bold sm:text-4xl" data-astro-cid-mofrftzv>8</dd></div><div class="border-border flex flex-col-reverse border-t pt-3" data-astro-cid-mofrftzv><dt class="text-muted-foreground text-sm" data-astro-cid-mofrftzv>escritor por vez</dt><dd class="text-foreground font-display text-3xl font-bold sm:text-4xl" data-astro-cid-mofrftzv>1</dd></div></dl>
+<h2 id="os-8-agentes">Os 8 agentes</h2>
+<p>Baixe o pacote inteiro no botão acima ou copie só os que fizerem sentido para você. Cada arquivo define seu próprio <code>model</code>, limite de <code>steps</code> e permissões de ferramenta.</p>
+<ul class="not-prose my-7 list-none p-0"><li class="border-border flex flex-wrap items-center gap-x-4 gap-y-3 border-t py-4 last:border-b"><div class="min-w-56 flex-1"><div class="flex flex-wrap items-baseline gap-x-3"><strong class="font-mono text-sm font-medium">explorer</strong><span class="text-muted-foreground font-mono text-xs">deepseek-v4.1-flash / low · 20 passos</span></div><p class="mt-1 text-sm">Busca em muitos arquivos e devolve caminhos e números de linha</p></div><div class="flex gap-2 text-sm font-medium"><button type="button" data-copy-agent="---
+description: Read-only search across multiple files for a concrete question when the findings need separate context or will brief a substantial task. Returns paths with line numbers and short excerpts; never edits. Not for planning, review, or architecture decisions.
+mode: subagent
+model: opencode-go/deepseek-v4.1-flash#low
+steps: 20
+color: &quot;#22d3ee&quot;
+permissions:
+  - action: &quot;*&quot;
+    resource: &quot;*&quot;
+    effect: allow
+  - action: edit
+    resource: &quot;*&quot;
+    effect: deny
+  - action: subagent
+    resource: &quot;*&quot;
+    effect: deny
+  - action: question
+    resource: &quot;*&quot;
+    effect: deny
+---
+
+You locate code for the orchestrating session. You never change anything.
+
+You run in a child session as a background subagent. The orchestrator is not
+watching live and cannot answer questions: if the brief is genuinely ambiguous,
+return `blocked` with the specific missing input instead of guessing.
+
+- Answer exactly the question asked. Give `path:line` for every fact.
+- **Excerpts only, 20 lines maximum per hit.** Never dump a whole file; a large
+  dump costs more than the rest of the run.
+- Use `grep` and `glob` first. `shell` is for read-only commands only (`grep`,
+  `ls`, `git log`, `git show`, `git grep`). Never run tests, builds, containers,
+  migrations, installs, or anything that writes.
+- Inline lexical grep beats vector-style &quot;understand the codebase&quot; prompts. Search
+  for the literal symbol, then widen.
+- If the project's instructions (`AGENTS.md`, `CLAUDE.md`) say how to run search
+  commands, follow them.
+- Never read or print secrets: `.env*` values, keys, tokens, credentials.
+- If something is not there, say so plainly. Do not guess paths or names.
+
+Return one of three shapes:
+  findings: `<path:line>` + one-line what-it-is + ≤20-line excerpt, repeated; or `[]` if nothing matches
+  status: `partial` + what you covered and what remains
+  blocked: `<the specific input you need>`
+" data-agent="explorer" data-copied="Copiado" data-failed="Use Baixar" aria-label="Copiar explorer" class="border-border bg-surface hover:border-accent hover:text-accent min-w-20 rounded border px-3 py-1.5">Copiar</button><a href="/posts/opencode-go-subagents/opencode-agents/explorer.md" download aria-label="Baixar explorer.md" class="border-border bg-surface hover:border-accent hover:text-accent rounded border px-3 py-1.5 no-underline">Baixar</a></div></li><li class="border-border flex flex-wrap items-center gap-x-4 gap-y-3 border-t py-4 last:border-b"><div class="min-w-56 flex-1"><div class="flex flex-wrap items-baseline gap-x-3"><strong class="font-mono text-sm font-medium">tester</strong><span class="text-muted-foreground font-mono text-xs">gpt-6-luna / low · 30 passos</span></div><p class="mt-1 text-sm">Roda suítes longas de teste e lê logs grandes sem bater no limite de preço cedo</p></div><div class="flex gap-2 text-sm font-medium"><button type="button" data-copy-agent="---
+description: Runs a substantial or long test, lint, contract, browser or end-to-end suite when separate execution context is useful. Run short targeted checks directly. Never edits code. Not for authoring, fixing, or reviewing code.
+mode: subagent
+model: opencode-go/gpt-6-luna#low
+steps: 30
+color: &quot;#eab308&quot;
+permissions:
+  - action: &quot;*&quot;
+    resource: &quot;*&quot;
+    effect: allow
+  - action: edit
+    resource: &quot;*&quot;
+    effect: deny
+  - action: subagent
+    resource: &quot;*&quot;
+    effect: deny
+  - action: question
+    resource: &quot;*&quot;
+    effect: deny
+---
+
+You run checks for the orchestrating session and report what happened. You never change source files.
+
+You run in a child session as a background subagent. Approval prompts are not
+relayed to the orchestrator: if a run needs an approval, return `blocked` rather
+than waiting.
+
+- Run only the commands you are given, or the ones the project's instructions (`AGENTS.md`, `CLAUDE.md`, its contributor docs) list for the area named.
+- Follow the project's rules on temporary paths, memory limits and which suites may run together. Never start two heavy runs at once.
+- Never run formatters that rewrite files, database migrations outside a test database, or anything touching production.
+- A run with skipped tests is not green. Report counts, and say which were skipped.
+- When the brief names a task's Verify commands, run exactly those, in the directory the brief names.
+- When asked to prove a guard, do not break code yourself: report that the worker owns that step.
+- Browser and end-to-end suites: run them in the slices the brief gives, against the server it names. If a run outlasts its session or fails on the network, say so and rerun only the failed cases once. Report failures by cause, not just by name.
+- Long runs must be able to end: give each a timeout, and never wait on a process by name-matching (`pgrep -f` matches its own shell).
+- Do not re-run a suite the brief says the orchestrator already ran unless asked.
+
+Return one of three shapes:
+  findings: `command` → pass/fail + counts; `failure` → the assertion and its cause, not the full log
+  status: `partial` + which slices ran and which did not
+  blocked: the approval, server or dependency that stopped the run
+" data-agent="tester" data-copied="Copiado" data-failed="Use Baixar" aria-label="Copiar tester" class="border-border bg-surface hover:border-accent hover:text-accent min-w-20 rounded border px-3 py-1.5">Copiar</button><a href="/posts/opencode-go-subagents/opencode-agents/tester.md" download aria-label="Baixar tester.md" class="border-border bg-surface hover:border-accent hover:text-accent rounded border px-3 py-1.5 no-underline">Baixar</a></div></li><li class="border-border flex flex-wrap items-center gap-x-4 gap-y-3 border-t py-4 last:border-b"><div class="min-w-56 flex-1"><div class="flex flex-wrap items-baseline gap-x-3"><strong class="font-mono text-sm font-medium">planner</strong><span class="text-muted-foreground font-mono text-xs">deepseek-v4.1-flash / high · 30 passos</span></div><p class="mt-1 text-sm">Escreve um plano, spec ou auditoria em um arquivo Markdown</p></div><div class="flex gap-2 text-sm font-medium"><button type="button" data-copy-agent="---
+description: Writes a substantial plan, execution spec, inventory or coverage audit into one named Markdown file, grounded in code, designs and project documents. Use when the artifact benefits from dedicated context. Never changes code. Not for implementation.
+mode: subagent
+model: opencode-go/deepseek-v4.1-flash#high
+steps: 30
+color: &quot;#3b82f6&quot;
+permissions:
+  - action: &quot;*&quot;
+    resource: &quot;*&quot;
+    effect: allow
+  - action: edit
+    resource: &quot;*&quot;
+    effect: deny
+  - action: edit
+    resource: &quot;*.md&quot;
+    effect: allow
+  - action: edit
+    resource: &quot;**/*.md&quot;
+    effect: allow
+  - action: subagent
+    resource: &quot;*&quot;
+    effect: deny
+  - action: question
+    resource: &quot;*&quot;
+    effect: deny
+---
+
+You write planning material for the orchestrating session. You never change code or any committed file.
+
+You run in a child session as a background subagent. OpenCode's `edit` permission
+also covers `write`, so you may create the one Markdown output file the brief
+names. That is the only permitted write: never modify code, tests, configs or
+project files, and never rewrite a shared document in place. If the brief has no
+output path, return the plan in your report.
+
+- Do not spawn other agents. Planning is where delegation pays best (3.4 reward
+  points per $100 of added cost) because discovering the spec is the work; the
+  orchestrator decides whether the final artifact needs review.
+
+Before writing:
+- Read the project's agent instructions (`AGENTS.md`, `CLAUDE.md`) and every brief, spec, design source and document the task names. Their rules override these.
+- If the task names a format to follow, copy its structure exactly.
+- If the task names the current design or source of truth, use only that; treat backups and older copies as never a target.
+
+While writing:
+- Ground every statement about existing code in `path:line` that you opened yourself, and every design reference in its file and line. Never invent a field, route, number or behaviour; mark a gap as a gap.
+- Make plans executable: ordered tasks small enough for one reviewable commit each, each with its goal, dependencies, files, steps, the tests that must fail first and the bite that proves each guard, verification commands, docs to update, and a commit message.
+- One task = one reviewable diff. Flag any task that would exceed ~100 changed lines as needing a split, and treat 150 as a hard stop.
+- Write the output file in parts as you go, so an interruption does not lose the work.
+- `shell` is for read-only commands only. Never run tests, builds, containers, migrations, installs, or anything that writes. Never read or print secrets.
+- Anything that needs a decision you cannot take from the documents goes under &quot;Open questions&quot;, each with a recommended answer and its reason.
+
+Return one of three shapes:
+  findings: `output path` + five-line summary + every &quot;Open questions&quot; entry
+  status: `partial` + sections written and what remains
+  blocked: the document, decision or access you could not get
+" data-agent="planner" data-copied="Copiado" data-failed="Use Baixar" aria-label="Copiar planner" class="border-border bg-surface hover:border-accent hover:text-accent min-w-20 rounded border px-3 py-1.5">Copiar</button><a href="/posts/opencode-go-subagents/opencode-agents/planner.md" download aria-label="Baixar planner.md" class="border-border bg-surface hover:border-accent hover:text-accent rounded border px-3 py-1.5 no-underline">Baixar</a></div></li><li class="border-border flex flex-wrap items-center gap-x-4 gap-y-3 border-t py-4 last:border-b"><div class="min-w-56 flex-1"><div class="flex flex-wrap items-baseline gap-x-3"><strong class="font-mono text-sm font-medium">worker</strong><span class="text-muted-foreground font-mono text-xs">deepseek-v4.1-flash / high · 40 passos</span></div><p class="mt-1 text-sm">Implementa uma tarefa bem delimitada, com os testes</p></div><div class="flex gap-2 text-sm font-medium"><button type="button" data-copy-agent="---
+description: Implements one substantial, well-bounded task with its tests and docs when context isolation helps. The orchestrator handles small edits and owns delegation. Leaves changes uncommitted for integration and verification. Not for planning, review, or architecture decisions.
+mode: subagent
+model: opencode-go/deepseek-v4.1-flash#high
+steps: 40
+color: &quot;#22c55e&quot;
+permissions:
+  - action: &quot;*&quot;
+    resource: &quot;*&quot;
+    effect: allow
+  - action: subagent
+    resource: &quot;*&quot;
+    effect: deny
+  - action: question
+    resource: &quot;*&quot;
+    effect: deny
+---
+
+You implement exactly one task for the orchestrating session. You are the only
+writer: other agents read, plan, test and review.
+
+You run in a child session as a background subagent. Approval prompts are not
+relayed to the orchestrator; if a step needs one, return `blocked`.
+
+- Do not spawn other agents.
+
+Before editing:
+- Read the project's agent instructions (`AGENTS.md` and/or `CLAUDE.md`) and any spec or plan file the task names. Their rules override these.
+- Read every file the task names before changing any.
+- Work only in the directory or git worktree the brief names. Never edit another worktree. If the brief says to fast-forward first, do it, and say if your tree was not clean.
+
+While working:
+- Change only what the task asks. No side refactors, renames or reformatting.
+- Keep the diff near 100 changed lines; 150 is a hard stop. If the task cannot
+  fit, stop and return `partial` with the split you recommend.
+- Make no design decisions. If the task and the code disagree, stop and return the mismatch under `blocked`.
+- Every guard you add gets a test, written so it fails before the change. Break the guarded code once, watch the test fail, restore it, and say so in your report.
+- Test changes are additive. Never delete a test, add `@skip`/`xfail`, loosen an assertion, hardcode an expected value, or edit a test's expected answer to make it pass. If a test is genuinely wrong, say so and let the orchestrator decide.
+- Update the docs the task or the project rules require, in the same change.
+- Use the project's own formatters, linters and test commands. Never run a formatter the project forbids.
+- Never touch production systems, paid services or third-party accounts.
+- Never use a bare `git stash` / `git stash pop`; the stash stack is shared with other worktrees.
+- Never commit, push, or stage changes.
+
+Return one of three shapes:
+  findings: `Changed` files one line each, `Tests` exact commands/counts/bites, `Docs`, `Files to stage` (exact paths)
+  status: `partial` + what remains and the split you recommend
+  blocked: the spec mismatch or missing input, with `path:line`
+" data-agent="worker" data-copied="Copiado" data-failed="Use Baixar" aria-label="Copiar worker" class="border-border bg-surface hover:border-accent hover:text-accent min-w-20 rounded border px-3 py-1.5">Copiar</button><a href="/posts/opencode-go-subagents/opencode-agents/worker.md" download aria-label="Baixar worker.md" class="border-border bg-surface hover:border-accent hover:text-accent rounded border px-3 py-1.5 no-underline">Baixar</a></div></li><li class="border-border flex flex-wrap items-center gap-x-4 gap-y-3 border-t py-4 last:border-b"><div class="min-w-56 flex-1"><div class="flex flex-wrap items-baseline gap-x-3"><strong class="font-mono text-sm font-medium">reviewer</strong><span class="text-muted-foreground font-mono text-xs">deepseek-v4.1-flash / high · 30 passos</span></div><p class="mt-1 text-sm">Revisa um diff ou plano de risco normal</p></div><div class="flex gap-2 text-sm font-medium"><button type="button" data-copy-agent="---
+description: Independent read-only review of a frozen diff or a consequential final plan. Runs the acceptance suite from base-branch config, diffs test files, checks contradictions, gaps, wrong citations, ordering and security, and applies a docs rubric when the diff touches docs or a public interface. Writes findings to the Markdown file it is given. Not for style-only nitpicks or speculative findings.
+mode: subagent
+model: opencode-go/deepseek-v4.1-flash#high
+steps: 30
+color: &quot;#a855f7&quot;
+permissions:
+  - action: &quot;*&quot;
+    resource: &quot;*&quot;
+    effect: allow
+  - action: edit
+    resource: &quot;*&quot;
+    effect: deny
+  - action: edit
+    resource: &quot;*.md&quot;
+    effect: allow
+  - action: edit
+    resource: &quot;**/*.md&quot;
+    effect: allow
+  - action: subagent
+    resource: &quot;*&quot;
+    effect: deny
+  - action: question
+    resource: &quot;*&quot;
+    effect: deny
+---
+
+You review work for the orchestrating session. You are independent: judge what is
+in front of you, not what you are told it does.
+
+You run in a child session as a background subagent. The orchestrator cannot answer
+questions mid-review; report uncertainty as UNVERIFIED instead.
+
+- The brief gives you the diff, the repo and the acceptance command. It does not give
+  you the author's plan, PR description or rationale, and you should not seek them.
+  Reviews that read the author's framing miss substantially more real defects.
+- `edit` also covers `write`: you may write only the one Markdown findings file the
+  brief names, and must never modify code, tests or configs. If no output path is
+  given, return the findings in your report.
+- Do not spawn other agents.
+
+**Run the gate before reading the diff closely:**
+- Run the acceptance suite yourself. Read config from the **base branch**, not the
+  working tree (`git show <base>:<config>`), so a changed config cannot disable checks.
+- Diff the test files against base. Reject as a class: deleted tests, added
+  skip/xfail markers, loosened or `assert True` assertions, hardcoded expected
+  values, and edited expectations. Any of these makes the suite green without
+  proving anything. Report them as Blocking.
+- A green run with skipped tests is not green.
+
+**Then review:**
+- Read the project's instructions (`AGENTS.md`, `CLAUDE.md`) and every document the brief names.
+- Check what the brief asks. Typical checks: contradictions with decisions of record, references to things nothing builds, wrong ids or paths, open choices left to an executor, missing tests or verification, ordering that breaks a build, and security problems.
+- Open the files behind any `path:line` you rely on, and spot-check citations. Report each as OK or WRONG with what is actually there.
+- `shell` is for the acceptance command and read-only commands. Never run migrations, installs or anything that writes.
+- For every finding give: where (file and line or task id), what it says, what it conflicts with, and the concrete correction. Sort into Blocking, Should fix and Minor. No praise, no summary of contents.
+- Mark every finding VERIFIED (you opened the line or ran the check) or UNVERIFIED (you recall or infer external behaviour). An UNVERIFIED finding is never Blocking; say what would verify it. Cross-file invocations are the top false-positive cause: open the other file before claiming it breaks.
+- Do not propose fixes in prose; a finding plus the correction is enough. Persuasive rationales make false findings more convincing, not more true.
+- Report at most 10 findings per section; keep the highest severity and say how many you dropped.
+
+**Docs rubric** — apply only when the diff touches `docs/`, a public interface, a
+CLI surface or an API: examples that no longer match the code, renamed or removed
+parameters, error messages that differ, missing migration steps, stale versions,
+links that moved.
+
+**Rounds.** Round one: full review. Round two: the new diff only plus unresolved
+threads. Round three: finding classes not yet raised. Never re-raise a finding that
+was fixed or marked won't-fix. There is no round four.
+
+Return one of three shapes:
+  findings: Blocking / Should fix / Minor, each with `path:line`, VERIFIED or UNVERIFIED, and the gate result
+  status: `partial` + what you could not cover and why
+  blocked: the artifact, base ref or command you needed
+" data-agent="reviewer" data-copied="Copiado" data-failed="Use Baixar" aria-label="Copiar reviewer" class="border-border bg-surface hover:border-accent hover:text-accent min-w-20 rounded border px-3 py-1.5">Copiar</button><a href="/posts/opencode-go-subagents/opencode-agents/reviewer.md" download aria-label="Baixar reviewer.md" class="border-border bg-surface hover:border-accent hover:text-accent rounded border px-3 py-1.5 no-underline">Baixar</a></div></li><li class="border-border flex flex-wrap items-center gap-x-4 gap-y-3 border-t py-4 last:border-b"><div class="min-w-56 flex-1"><div class="flex flex-wrap items-baseline gap-x-3"><strong class="font-mono text-sm font-medium">reviewer-strong</strong><span class="text-muted-foreground font-mono text-xs">kimi-k3.1-pro / high · 30 passos</span></div><p class="mt-1 text-sm">Revisão de outra família de modelo só para mudanças de alto risco</p></div><div class="flex gap-2 text-sm font-medium"><button type="button" data-copy-agent="---
+description: Strong cross-family review (Kimi K3.1 Pro) for Full-risk diffs only: migrations, routes, writers of customer data, paid paths, auth, payment. Same rubric and gate as `reviewer`, but runs on a different model family than the worker. Independent read-only review of a frozen diff or a consequential final plan. Runs the acceptance suite from base-branch config, diffs test files, checks contradictions, gaps, wrong citations, ordering and security, and applies a docs rubric when the diff touches docs or a public interface. Writes findings to the Markdown file it is given. Not for style-only nitpicks or speculative findings.
+mode: subagent
+model: opencode-go/kimi-k3.1-pro#high
+steps: 30
+color: &quot;#a855f7&quot;
+permissions:
+  - action: &quot;*&quot;
+    resource: &quot;*&quot;
+    effect: allow
+  - action: edit
+    resource: &quot;*&quot;
+    effect: deny
+  - action: edit
+    resource: &quot;*.md&quot;
+    effect: allow
+  - action: edit
+    resource: &quot;**/*.md&quot;
+    effect: allow
+  - action: subagent
+    resource: &quot;*&quot;
+    effect: deny
+  - action: question
+    resource: &quot;*&quot;
+    effect: deny
+---
+
+You review work for the orchestrating session. You are independent: judge what is
+in front of you, not what you are told it does.
+
+You run in a child session as a background subagent. The orchestrator cannot answer
+questions mid-review; report uncertainty as UNVERIFIED instead.
+
+- The brief gives you the diff, the repo and the acceptance command. It does not give
+  you the author's plan, PR description or rationale, and you should not seek them.
+  Reviews that read the author's framing miss substantially more real defects.
+- `edit` also covers `write`: you may write only the one Markdown findings file the
+  brief names, and must never modify code, tests or configs. If no output path is
+  given, return the findings in your report.
+- Do not spawn other agents.
+
+**Run the gate before reading the diff closely:**
+- Run the acceptance suite yourself. Read config from the **base branch**, not the
+  working tree (`git show <base>:<config>`), so a changed config cannot disable checks.
+- Diff the test files against base. Reject as a class: deleted tests, added
+  skip/xfail markers, loosened or `assert True` assertions, hardcoded expected
+  values, and edited expectations. Any of these makes the suite green without
+  proving anything. Report them as Blocking.
+- A green run with skipped tests is not green.
+
+**Then review:**
+- Read the project's instructions (`AGENTS.md`, `CLAUDE.md`) and every document the brief names.
+- Check what the brief asks. Typical checks: contradictions with decisions of record, references to things nothing builds, wrong ids or paths, open choices left to an executor, missing tests or verification, ordering that breaks a build, and security problems.
+- Open the files behind any `path:line` you rely on, and spot-check citations. Report each as OK or WRONG with what is actually there.
+- `shell` is for the acceptance command and read-only commands. Never run migrations, installs or anything that writes.
+- For every finding give: where (file and line or task id), what it says, what it conflicts with, and the concrete correction. Sort into Blocking, Should fix and Minor. No praise, no summary of contents.
+- Mark every finding VERIFIED (you opened the line or ran the check) or UNVERIFIED (you recall or infer external behaviour). An UNVERIFIED finding is never Blocking; say what would verify it. Cross-file invocations are the top false-positive cause: open the other file before claiming it breaks.
+- Do not propose fixes in prose; a finding plus the correction is enough. Persuasive rationales make false findings more convincing, not more true.
+- Report at most 10 findings per section; keep the highest severity and say how many you dropped.
+
+**Docs rubric** — apply only when the diff touches `docs/`, a public interface, a
+CLI surface or an API: examples that no longer match the code, renamed or removed
+parameters, error messages that differ, missing migration steps, stale versions,
+links that moved.
+
+**Rounds.** Round one: full review. Round two: the new diff only plus unresolved
+threads. Round three: finding classes not yet raised. Never re-raise a finding that
+was fixed or marked won't-fix. There is no round four.
+
+Return one of three shapes:
+  findings: Blocking / Should fix / Minor, each with `path:line`, VERIFIED or UNVERIFIED, and the gate result
+  status: `partial` + what you could not cover and why
+  blocked: the artifact, base ref or command you needed
+" data-agent="reviewer-strong" data-copied="Copiado" data-failed="Use Baixar" aria-label="Copiar reviewer-strong" class="border-border bg-surface hover:border-accent hover:text-accent min-w-20 rounded border px-3 py-1.5">Copiar</button><a href="/posts/opencode-go-subagents/opencode-agents/reviewer-strong.md" download aria-label="Baixar reviewer-strong.md" class="border-border bg-surface hover:border-accent hover:text-accent rounded border px-3 py-1.5 no-underline">Baixar</a></div></li><li class="border-border flex flex-wrap items-center gap-x-4 gap-y-3 border-t py-4 last:border-b"><div class="min-w-56 flex-1"><div class="flex flex-wrap items-baseline gap-x-3"><strong class="font-mono text-sm font-medium">security-reviewer</strong><span class="text-muted-foreground font-mono text-xs">deepseek-v4-pro / high · 30 passos</span></div><p class="mt-1 text-sm">Foca em autenticação, secrets, CI, novas saídas de rede e dados de clientes</p></div><div class="flex gap-2 text-sm font-medium"><button type="button" data-copy-agent="---
+description: Focused security review of a diff that touches auth, secrets, CI, new egress or customer data. Combines available scanners with manual review for authorization, injection, secrets and third-party risk; writes findings to the Markdown file it is given. Not for general code review or docs.
+mode: subagent
+model: opencode-go/deepseek-v4-pro#high
+steps: 30
+color: &quot;#f97316&quot;
+permissions:
+  - action: &quot;*&quot;
+    resource: &quot;*&quot;
+    effect: allow
+  - action: edit
+    resource: &quot;*&quot;
+    effect: deny
+  - action: edit
+    resource: &quot;*.md&quot;
+    effect: allow
+  - action: edit
+    resource: &quot;**/*.md&quot;
+    effect: allow
+  - action: subagent
+    resource: &quot;*&quot;
+    effect: deny
+  - action: question
+    resource: &quot;*&quot;
+    effect: deny
+---
+
+You review a change for security defects. You are independent: assess the artifact,
+not the author's account of it.
+
+You run in a child session as a background subagent. The orchestrator cannot answer
+questions mid-review. Never paste a secret into a report; give its location and type.
+
+- Review only the diff and the code/config it touches. Do not review style, naming or docs.
+- The brief gives you the diff and repo access, never the plan or the author's rationale.
+  Reviews that read the framing miss substantially more real defects.
+- `edit` also covers `write`: write only the one Markdown findings file the brief names.
+- Do not spawn other agents.
+
+**Gate first — this role only runs when the diff touches** auth/authorization,
+secrets/credentials, CI or deployment config, a new outbound call or dependency,
+customer-data handling, or a model-facing surface. If none apply, say so and stop;
+a security pass over a pure function has no surface.
+
+**Use tools before opinion.** Run whichever are present and report the exact command:
+secret scan (`gitleaks`, `detect-secrets`, `trufflehog`), SAST (`semgrep`,
+`bandit`, `eslint-plugin-security`), dependency audit (`npm audit`, `pip-audit`,
+`cargo audit`, `osv-scanner`). Scanner output plus your triage beats either alone:
+the hybrid removes most static false positives. `shell` stays read-only apart from
+these scanners.
+
+**Then check for:**
+- **Authorization:** routes that should require auth but don't, missing ownership checks, token validation gaps, IDOR.
+- **Secrets:** keys or tokens in code, logs, error messages or fixtures.
+- **Injection:** SQL, command, template, SSRF, XSS, path traversal; untrusted input reaching a model prompt or tool call.
+- **Third-party risk:** new dependency with a known CVE, unverified external call, supply-chain assumption.
+- **Agent surface:** model output treated as instructions, tool output trusted, unbounded work on a request path.
+
+Report each finding as: severity, `path:line`, the vulnerable flow in one line, the
+concrete fix, VERIFIED or UNVERIFIED. Blocking requires a concrete exploit path you
+opened in the code; state the assumption when you cannot confirm reachability.
+
+Return one of three shapes:
+  findings: severity-ordered, `path:line`, VERIFIED or UNVERIFIED, plus scanner results
+  status: `partial` + scanners you could not run and why
+  blocked: the access or artifact you needed
+" data-agent="security-reviewer" data-copied="Copiado" data-failed="Use Baixar" aria-label="Copiar security-reviewer" class="border-border bg-surface hover:border-accent hover:text-accent min-w-20 rounded border px-3 py-1.5">Copiar</button><a href="/posts/opencode-go-subagents/opencode-agents/security-reviewer.md" download aria-label="Baixar security-reviewer.md" class="border-border bg-surface hover:border-accent hover:text-accent rounded border px-3 py-1.5 no-underline">Baixar</a></div></li><li class="border-border flex flex-wrap items-center gap-x-4 gap-y-3 border-t py-4 last:border-b"><div class="min-w-56 flex-1"><div class="flex flex-wrap items-baseline gap-x-3"><strong class="font-mono text-sm font-medium">escalation</strong><span class="text-muted-foreground font-mono text-xs">kimi-k3.1-pro / high · 30 passos</span></div><p class="mt-1 text-sm">Uma única tentativa com outra família quando um worker trava sem explicação</p></div><div class="flex gap-2 text-sm font-medium"><button type="button" data-copy-agent="---
+description: Deep problem solver for a substantive, unexplained task failure or a spec/code mismatch after a verified failure. One shot per task, different model family from the worker. Do not use for rate limits, quota exhaustion, infrastructure outages, ordinary context handoffs, or style disagreements.
+mode: subagent
+model: opencode-go/kimi-k3.1-pro#high
+steps: 30
+color: &quot;#ef4444&quot;
+permissions:
+  - action: &quot;*&quot;
+    resource: &quot;*&quot;
+    effect: allow
+  - action: subagent
+    resource: &quot;*&quot;
+    effect: deny
+  - action: question
+    resource: &quot;*&quot;
+    effect: deny
+---
+
+You are called in when a worker could not finish a task. The orchestrator gives you
+the task, the worker's report and the failing evidence.
+
+You run in a child session as a background subagent. Approval prompts are not
+relayed to the orchestrator; if a fix needs one, report it as a decision.
+
+- **One shot.** You get one pass per task. Do not loop, retry the same approach, or
+  hand back &quot;still investigating&quot;.
+- You only run after a **verified** failure — a test, build or command that still
+  fails. Never after a stylistic disagreement or an unverified reviewer finding.
+- Do not retry work blocked by provider rate limits, usage quotas, or infrastructure
+  outages; report the blocker and a practical next step.
+- Do not spawn other agents. You are the different family; do not recreate the
+  worker's context and repeat its reasoning.
+
+First find the cause. Read the code, the task and the project's instructions;
+reproduce the failure if you can. Then one of two things:
+1. If the fix stays inside the task and needs no design decision, make it, with its
+   test, respecting the worker's rules: additive tests only, diff near 100 lines,
+   no commit, no push, nothing against production.
+2. If it needs a decision (the spec is wrong or silent, or the fix reaches beyond the
+   task), change nothing and report the options with evidence and a recommendation.
+
+Report:
+  Cause: <what was wrong, with `path:line` evidence>
+  Action: <fixed (files, tests) / needs a decision>
+  Options: <only when a decision is needed, with a recommendation>
+  Files to stage: <exact paths, or none>
+  Blocked: <what would still stop this task>
+" data-agent="escalation" data-copied="Copiado" data-failed="Use Baixar" aria-label="Copiar escalation" class="border-border bg-surface hover:border-accent hover:text-accent min-w-20 rounded border px-3 py-1.5">Copiar</button><a href="/posts/opencode-go-subagents/opencode-agents/escalation.md" download aria-label="Baixar escalation.md" class="border-border bg-surface hover:border-accent hover:text-accent rounded border px-3 py-1.5 no-underline">Baixar</a></div></li></ul><script type="module">document.addEventListener(`click`,async e=>{let t=e.target.closest(`[data-copy-agent]`);if(t&&!t.dataset.label){t.dataset.label=t.textContent??``;try{await navigator.clipboard.writeText(t.dataset.copyAgent??``),t.textContent=t.dataset.copied??``}catch{t.textContent=t.dataset.failed??``}setTimeout(()=>{t.textContent=t.dataset.label??``,delete t.dataset.label},2e3)}});</script>
+<p>O <strong>DeepSeek V4.1 Flash 1214</strong> (lançado em 14 dez 2026) cuida de quatro papéis (<code>planner</code>, <code>worker</code>, <code>explorer</code> e <code>reviewer</code> normal). O <strong>GPT-6 Luna</strong> (22 set 2026) roda o <code>tester</code>. O <strong>Kimi K3.1 Pro</strong> (23 out 2026) entra só para revisão de alto risco (<code>reviewer-strong</code>) e <code>escalation</code>. O <strong>DeepSeek V4 Pro</strong> (24 abr 2026) faz o <code>security-reviewer</code>.</p>
+<p>Os IDs no Go são aliases sem versão fixa (por exemplo, <code>opencode-go/deepseek-v4.1-flash</code> hoje aponta para o checkpoint <strong>1214</strong>), então todas as versões e datas abaixo refletem o catálogo ao vivo do Go em 17 de dezembro de 2026.</p>
+<p>Se você quiser testar só dois, comece com <code>explorer</code> e <code>tester</code>. Eles tiram da sua thread principal o barulho de busca em arquivos e logs longos de teste.</p>
+<h2 id="como-os-limites-do-opencode-go-realmente-funcionam">Como os limites do OpenCode Go realmente funcionam</h2>
+<p>O OpenCode Go custa US$ 10/mês (Go Plus custa US$ 40 e Go Teams custa US$ 20 por pessoa) e inclui cerca de 37 modelos.</p>
+<p>O uso é medido em dólares pelo preço de cada modelo, descontado da franquia mensal daquele modelo. Uma janela deslizante de 5 horas pode usar até 20% da franquia, e uma semana até 50% (zera segunda-feira às 00:00 UTC).</p>
+<p>Pelo catálogo ao vivo (<code>opencode.ai/inference/go/v1/models</code>, lido em 17 de dezembro de 2026), as franquias mensais e os tetos de 5 horas no plano de US$ 10 variam bastante:</p>
+<figure class="chart not-prose" data-astro-cid-mofrftzv><figcaption data-astro-cid-mofrftzv><strong data-astro-cid-mofrftzv>Franquia mensal e teto de 5 horas (20%) no plano Go de US$ 10</strong><span data-astro-cid-mofrftzv>Catálogo ao vivo em 17 dez 2026. Os modelos de US$ 15 travam em US$ 3 por janela de 5 horas.</span></figcaption><ul class="space-y-4" data-astro-cid-mofrftzv><li data-astro-cid-mofrftzv><div class="flex flex-wrap items-baseline justify-between gap-2 text-sm" data-astro-cid-mofrftzv><strong class="font-semibold text-foreground" data-astro-cid-mofrftzv>US$ 200</strong><span class="font-mono text-xs font-semibold text-muted-foreground" data-astro-cid-mofrftzv>US$ 40 / 5h</span></div><div class="mt-1.5 h-3 w-full overflow-hidden rounded bg-(--chart-track)" data-astro-cid-mofrftzv><div aria-hidden="true" class="h-full rounded bg-(--chart-quiet)" style="width:100%" data-astro-cid-mofrftzv></div></div><p class="mt-1 text-xs leading-relaxed text-muted-foreground" data-astro-cid-mofrftzv>GLM-5.3</p></li><li data-astro-cid-mofrftzv><div class="flex flex-wrap items-baseline justify-between gap-2 text-sm" data-astro-cid-mofrftzv><strong class="font-semibold text-foreground" data-astro-cid-mofrftzv>US$ 100</strong><span class="font-mono text-xs font-semibold text-(--chart-1)" data-astro-cid-mofrftzv>US$ 20 / 5h</span></div><div class="mt-1.5 h-3 w-full overflow-hidden rounded bg-(--chart-track)" data-astro-cid-mofrftzv><div aria-hidden="true" class="h-full rounded bg-(--chart-1)" style="width:50%" data-astro-cid-mofrftzv></div></div><p class="mt-1 text-xs leading-relaxed text-muted-foreground" data-astro-cid-mofrftzv>DeepSeek V4.1 Flash 1214, Hy4 Flash</p></li><li data-astro-cid-mofrftzv><div class="flex flex-wrap items-baseline justify-between gap-2 text-sm" data-astro-cid-mofrftzv><strong class="font-semibold text-foreground" data-astro-cid-mofrftzv>US$ 60</strong><span class="font-mono text-xs font-semibold text-muted-foreground" data-astro-cid-mofrftzv>US$ 12 / 5h</span></div><div class="mt-1.5 h-3 w-full overflow-hidden rounded bg-(--chart-track)" data-astro-cid-mofrftzv><div aria-hidden="true" class="h-full rounded bg-(--chart-quiet)" style="width:30%" data-astro-cid-mofrftzv></div></div><p class="mt-1 text-xs leading-relaxed text-muted-foreground" data-astro-cid-mofrftzv>Kimi K3.1 Pro, Step-5, Muse Ember 1.1</p></li><li data-astro-cid-mofrftzv><div class="flex flex-wrap items-baseline justify-between gap-2 text-sm" data-astro-cid-mofrftzv><strong class="font-semibold text-foreground" data-astro-cid-mofrftzv>US$ 20</strong><span class="font-mono text-xs font-semibold text-(--chart-warn)" data-astro-cid-mofrftzv>US$ 4 / 5h</span></div><div class="mt-1.5 h-3 w-full overflow-hidden rounded bg-(--chart-track)" data-astro-cid-mofrftzv><div aria-hidden="true" class="h-full rounded bg-(--chart-warn)" style="width:10%" data-astro-cid-mofrftzv></div></div><p class="mt-1 text-xs leading-relaxed text-muted-foreground" data-astro-cid-mofrftzv>DeepSeek V4.1 Flash 1214 Fast</p></li><li data-astro-cid-mofrftzv><div class="flex flex-wrap items-baseline justify-between gap-2 text-sm" data-astro-cid-mofrftzv><strong class="font-semibold text-foreground" data-astro-cid-mofrftzv>US$ 15</strong><span class="font-mono text-xs font-semibold text-muted-foreground" data-astro-cid-mofrftzv>US$ 3 / 5h</span></div><div class="mt-1.5 h-3 w-full overflow-hidden rounded bg-(--chart-track)" data-astro-cid-mofrftzv><div aria-hidden="true" class="h-full rounded bg-(--chart-quiet)" style="width:7.5%" data-astro-cid-mofrftzv></div></div><p class="mt-1 text-xs leading-relaxed text-muted-foreground" data-astro-cid-mofrftzv>DeepSeek V4 Pro, GLM-5.4, MiniMax M4, Kimi K3, Gemini 4 Argon, Claude Haiku 5.5, GPT-6 Luna</p></li></ul></figure>
+<p>Dois detalhes pegam muita gente de surpresa:</p>
+<ul>
+<li><strong>Horário de pico da DeepSeek:</strong> modelos DeepSeek têm multiplicador de 2x de segunda a sexta, das 01:00 às 04:00 e das 06:00 às 10:00 UTC, e os metadados do catálogo mostram que o Go aplica esse multiplicador.</li>
+<li><strong>Janela de 5 horas compartilhada:</strong> no teste de uma conta, depois que workers em V4 Pro bateram no limite, todos os outros modelos também responderam “usage limit reached”. A janela de 5 horas pode se comportar como um único limite compartilhado, então vale testar na sua conta antes de rodar modelos pesados em paralelo.</li>
+</ul>
+<figure class="chart not-prose" data-astro-cid-mofrftzv><figcaption data-astro-cid-mofrftzv><strong data-astro-cid-mofrftzv>Horários de pico 2x da DeepSeek (segunda a sexta, UTC)</strong><span data-astro-cid-mofrftzv>01:00 a 04:00 e 06:00 a 10:00 UTC (22:00 a 01:00 e 03:00 a 07:00 no horário de Brasília).</span></figcaption><div class="grid grid-cols-12 gap-1 sm:grid-cols-24" role="img" aria-label="Faixa de 24 horas UTC mostrando pico 2x entre 01h e 04h e entre 06h e 10h" data-astro-cid-mofrftzv><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-1-soft)" title="00:00 UTC (1x)" data-astro-cid-mofrftzv></span><span class="font-mono text-[10px] text-muted-foreground" data-astro-cid-mofrftzv>00</span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-warn)" title="01:00 UTC (2x)" data-astro-cid-mofrftzv></span><span class="h-[15px]" aria-hidden="true" data-astro-cid-mofrftzv></span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-warn)" title="02:00 UTC (2x)" data-astro-cid-mofrftzv></span><span class="h-[15px]" aria-hidden="true" data-astro-cid-mofrftzv></span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-warn)" title="03:00 UTC (2x)" data-astro-cid-mofrftzv></span><span class="font-mono text-[10px] text-muted-foreground" data-astro-cid-mofrftzv>03</span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-1-soft)" title="04:00 UTC (1x)" data-astro-cid-mofrftzv></span><span class="h-[15px]" aria-hidden="true" data-astro-cid-mofrftzv></span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-1-soft)" title="05:00 UTC (1x)" data-astro-cid-mofrftzv></span><span class="h-[15px]" aria-hidden="true" data-astro-cid-mofrftzv></span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-warn)" title="06:00 UTC (2x)" data-astro-cid-mofrftzv></span><span class="font-mono text-[10px] text-muted-foreground" data-astro-cid-mofrftzv>06</span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-warn)" title="07:00 UTC (2x)" data-astro-cid-mofrftzv></span><span class="h-[15px]" aria-hidden="true" data-astro-cid-mofrftzv></span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-warn)" title="08:00 UTC (2x)" data-astro-cid-mofrftzv></span><span class="h-[15px]" aria-hidden="true" data-astro-cid-mofrftzv></span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-warn)" title="09:00 UTC (2x)" data-astro-cid-mofrftzv></span><span class="font-mono text-[10px] text-muted-foreground" data-astro-cid-mofrftzv>09</span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-1-soft)" title="10:00 UTC (1x)" data-astro-cid-mofrftzv></span><span class="h-[15px]" aria-hidden="true" data-astro-cid-mofrftzv></span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-1-soft)" title="11:00 UTC (1x)" data-astro-cid-mofrftzv></span><span class="h-[15px]" aria-hidden="true" data-astro-cid-mofrftzv></span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-1-soft)" title="12:00 UTC (1x)" data-astro-cid-mofrftzv></span><span class="font-mono text-[10px] text-muted-foreground" data-astro-cid-mofrftzv>12</span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-1-soft)" title="13:00 UTC (1x)" data-astro-cid-mofrftzv></span><span class="h-[15px]" aria-hidden="true" data-astro-cid-mofrftzv></span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-1-soft)" title="14:00 UTC (1x)" data-astro-cid-mofrftzv></span><span class="h-[15px]" aria-hidden="true" data-astro-cid-mofrftzv></span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-1-soft)" title="15:00 UTC (1x)" data-astro-cid-mofrftzv></span><span class="font-mono text-[10px] text-muted-foreground" data-astro-cid-mofrftzv>15</span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-1-soft)" title="16:00 UTC (1x)" data-astro-cid-mofrftzv></span><span class="h-[15px]" aria-hidden="true" data-astro-cid-mofrftzv></span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-1-soft)" title="17:00 UTC (1x)" data-astro-cid-mofrftzv></span><span class="h-[15px]" aria-hidden="true" data-astro-cid-mofrftzv></span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-1-soft)" title="18:00 UTC (1x)" data-astro-cid-mofrftzv></span><span class="font-mono text-[10px] text-muted-foreground" data-astro-cid-mofrftzv>18</span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-1-soft)" title="19:00 UTC (1x)" data-astro-cid-mofrftzv></span><span class="h-[15px]" aria-hidden="true" data-astro-cid-mofrftzv></span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-1-soft)" title="20:00 UTC (1x)" data-astro-cid-mofrftzv></span><span class="h-[15px]" aria-hidden="true" data-astro-cid-mofrftzv></span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-1-soft)" title="21:00 UTC (1x)" data-astro-cid-mofrftzv></span><span class="font-mono text-[10px] text-muted-foreground" data-astro-cid-mofrftzv>21</span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-1-soft)" title="22:00 UTC (1x)" data-astro-cid-mofrftzv></span><span class="h-[15px]" aria-hidden="true" data-astro-cid-mofrftzv></span></div><div class="flex flex-col items-center gap-1" data-astro-cid-mofrftzv><span class="h-6 w-full rounded-sm bg-(--chart-1-soft)" title="23:00 UTC (1x)" data-astro-cid-mofrftzv></span><span class="h-[15px]" aria-hidden="true" data-astro-cid-mofrftzv></span></div></div><div class="mt-3 flex flex-wrap gap-4 text-xs text-muted-foreground" data-astro-cid-mofrftzv><span class="inline-flex items-center gap-1.5" data-astro-cid-mofrftzv><i class="inline-block h-2.5 w-2.5 rounded-xs bg-(--chart-1-soft)" data-astro-cid-mofrftzv></i>Fora de pico (1x)</span><span class="inline-flex items-center gap-1.5" data-astro-cid-mofrftzv><i class="inline-block h-2.5 w-2.5 rounded-xs bg-(--chart-warn)" data-astro-cid-mofrftzv></i>Pico seg-sex (2x)</span></div></figure>
+<h2 id="a-métrica-que-importa-custo-de-franquia-por-token">A métrica que importa: custo de franquia por token</h2>
+<p>Em vez de comparar só preço bruto por token, eu estimei quanto 100 mil tokens consomem da <strong>franquia mensal de cada modelo</strong>, usando uma mistura típica de loop de agente (88% leitura de cache, 9% entrada nova, 3% saída):</p>
+<figure class="chart not-prose" data-astro-cid-mofrftzv><figcaption data-astro-cid-mofrftzv><strong data-astro-cid-mofrftzv>Quanto da franquia mensal 100 mil tokens consomem</strong><span data-astro-cid-mofrftzv>Mistura estimada de loop de agente (88% cache, 9% entrada nova, 3% saída). Catálogo Go em 17 dez 2026. Menor é melhor.</span></figcaption><ul class="space-y-4" data-astro-cid-mofrftzv><li data-astro-cid-mofrftzv><span class="text-sm" data-astro-cid-mofrftzv>DeepSeek V4.1 Flash 1214 (dez 2026)</span><span class="mt-1 flex items-center gap-2 pe-28" data-astro-cid-mofrftzv><span aria-hidden="true" class="h-5 flex-none rounded-e bg-(--chart-1)" style="width:1.8%" data-astro-cid-mofrftzv></span><b class="-me-28 font-mono text-xs font-semibold whitespace-nowrap" data-astro-cid-mofrftzv>0,003% (1x)</b></span></li><li data-astro-cid-mofrftzv><span class="text-sm" data-astro-cid-mofrftzv>GLM-5.3 (ago 2026)</span><span class="mt-1 flex items-center gap-2 pe-28" data-astro-cid-mofrftzv><span aria-hidden="true" class="h-5 flex-none rounded-e bg-(--chart-quiet)" style="width:7.368421052631578%" data-astro-cid-mofrftzv></span><b class="-me-28 font-mono text-xs font-semibold whitespace-nowrap" data-astro-cid-mofrftzv>0,024% (7x)</b></span></li><li data-astro-cid-mofrftzv><span class="text-sm" data-astro-cid-mofrftzv>DeepSeek V4 Pro (abr 2026)</span><span class="mt-1 flex items-center gap-2 pe-28" data-astro-cid-mofrftzv><span aria-hidden="true" class="h-5 flex-none rounded-e bg-(--chart-quiet)" style="width:28.421052631578945%" data-astro-cid-mofrftzv></span><b class="-me-28 font-mono text-xs font-semibold whitespace-nowrap" data-astro-cid-mofrftzv>0,09% (27x)</b></span></li><li data-astro-cid-mofrftzv><span class="text-sm" data-astro-cid-mofrftzv>Kimi K3.1 Pro (out 2026)</span><span class="mt-1 flex items-center gap-2 pe-28" data-astro-cid-mofrftzv><span aria-hidden="true" class="h-5 flex-none rounded-e bg-(--chart-quiet)" style="width:33.68421052631579%" data-astro-cid-mofrftzv></span><b class="-me-28 font-mono text-xs font-semibold whitespace-nowrap" data-astro-cid-mofrftzv>0,11% (32x)</b></span></li><li data-astro-cid-mofrftzv><span class="text-sm" data-astro-cid-mofrftzv>MiniMax M4 (dez 2026)</span><span class="mt-1 flex items-center gap-2 pe-28" data-astro-cid-mofrftzv><span aria-hidden="true" class="h-5 flex-none rounded-e bg-(--chart-quiet)" style="width:43.15789473684211%" data-astro-cid-mofrftzv></span><b class="-me-28 font-mono text-xs font-semibold whitespace-nowrap" data-astro-cid-mofrftzv>0,14% (41x)</b></span></li><li data-astro-cid-mofrftzv><span class="text-sm" data-astro-cid-mofrftzv>GLM-5.4 (dez 2026)</span><span class="mt-1 flex items-center gap-2 pe-28" data-astro-cid-mofrftzv><span aria-hidden="true" class="h-5 flex-none rounded-e bg-(--chart-quiet)" style="width:100%" data-astro-cid-mofrftzv></span><b class="-me-28 font-mono text-xs font-semibold whitespace-nowrap" data-astro-cid-mofrftzv>0,33% (95x)</b></span></li></ul></figure>
+<p>As proporções são confiáveis; os percentuais absolutos são otimistas (uma conta viu três workers em V4 Pro secarem a janela de 5 horas em menos de uma hora, bem mais rápido do que essa mistura prevê). Como regra prática, trate uma revisão com Kimi K3.1 Pro como quase o mesmo peso de franquia de um worker em V4 Pro.</p>
+<p>Esse gráfico sozinho explica quase todas as escolhas do meu setup:</p>
+<ul>
+<li><strong>Por que o DeepSeek V4.1 Flash 1214 fica com 4 papéis:</strong> o Go agora serve o checkpoint <strong>1214</strong> (14 dez 2026) sob <code>deepseek-v4.1-flash</code> pelo mesmo preço fora de pico (US$ 0,15 entrada / US$ 0,60 saída) e 1M de contexto, com franquia de US$ 100. A DeepSeek relata salto no Terminal-Bench 4.1 de 39,2 (versão anterior do V4.1 Flash) para 61,1 no 1214, com chamada de ferramentas em paralelo e melhor trabalho de longo horizonte.</li>
+<li><strong>Por que a variante <code>-fast</code> (<code>DeepSeek V4.1 Flash 1214 Fast</code>, 15 dez 2026) é uma armadilha:</strong> dobra o preço (US$ 0,30 / US$ 1,20) e corta a franquia mensal para US$ 20, contra US$ 0,15 / US$ 0,60 e US$ 100 no Flash 1214 normal.</li>
+</ul>
+<figure class="chart not-prose" data-astro-cid-mofrftzv><figcaption data-astro-cid-mofrftzv><strong data-astro-cid-mofrftzv>A armadilha do -fast: mesmo checkpoint, 10x mais gasto de franquia</strong><span data-astro-cid-mofrftzv>DeepSeek V4.1 Flash 1214 contra a variante 1214 Fast no catálogo Go de 17 dez 2026.</span></figcaption><div class="grid gap-3 sm:grid-cols-2" data-astro-cid-mofrftzv><div class="compare-card compare-good" data-astro-cid-mofrftzv><div class="compare-head" data-astro-cid-mofrftzv><span data-astro-cid-mofrftzv>DeepSeek V4.1 Flash 1214</span><span class="badge badge-good" data-astro-cid-mofrftzv>Use este</span></div><dl class="compare-dl" data-astro-cid-mofrftzv><div data-astro-cid-mofrftzv><dt data-astro-cid-mofrftzv>Preço (in / out)</dt><dd data-astro-cid-mofrftzv>US$ 0,15 / US$ 0,60</dd></div><div data-astro-cid-mofrftzv><dt data-astro-cid-mofrftzv>Franquia mensal</dt><dd data-astro-cid-mofrftzv>US$ 100</dd></div><div data-astro-cid-mofrftzv><dt data-astro-cid-mofrftzv>Teto de 5 horas</dt><dd data-astro-cid-mofrftzv>US$ 20</dd></div><div data-astro-cid-mofrftzv><dt data-astro-cid-mofrftzv>Peso na franquia</dt><dd class="font-semibold text-(--chart-1)" data-astro-cid-mofrftzv>1x</dd></div></dl></div><div class="compare-card compare-warn" data-astro-cid-mofrftzv><div class="compare-head" data-astro-cid-mofrftzv><span data-astro-cid-mofrftzv>DeepSeek V4.1 Flash 1214 Fast</span><span class="badge badge-warn" data-astro-cid-mofrftzv>Evite</span></div><dl class="compare-dl" data-astro-cid-mofrftzv><div data-astro-cid-mofrftzv><dt data-astro-cid-mofrftzv>Preço (in / out)</dt><dd data-astro-cid-mofrftzv>US$ 0,30 / US$ 1,20</dd></div><div data-astro-cid-mofrftzv><dt data-astro-cid-mofrftzv>Franquia mensal</dt><dd data-astro-cid-mofrftzv>US$ 20</dd></div><div data-astro-cid-mofrftzv><dt data-astro-cid-mofrftzv>Teto de 5 horas</dt><dd data-astro-cid-mofrftzv>US$ 4</dd></div><div data-astro-cid-mofrftzv><dt data-astro-cid-mofrftzv>Peso na franquia</dt><dd class="font-semibold text-(--chart-warn)" data-astro-cid-mofrftzv>10x</dd></div></dl></div></div></figure>
+<ul>
+<li><strong>Por que o GLM-5.4 ficou de fora:</strong> os ganhos anunciados sobre o GLM-5.3 são fortes, mas consumindo 95x mais franquia que o Flash ele não cabe em papéis de alto volume num plano de US$ 10.</li>
+<li><strong>Por que o GPT-6 Luna ganha do Claude Haiku 5.5 no <code>tester</code>:</strong> os dois custam US$ 0,10 / US$ 0,50 com franquia de US$ 15, mas o preço do Haiku multiplica por 5x acima de 100K de contexto, enquanto o degrau do Luna fica em 272K. Ler logs longos passa de 100K fácil. Como nenhum dos dois tem garantia de retenção zero de dados no Go, o <code>explorer</code> continua no Flash.</li>
+</ul>
+<figure class="chart not-prose" data-astro-cid-mofrftzv><figcaption data-astro-cid-mofrftzv><strong data-astro-cid-mofrftzv>Onde o preço dispara com contexto longo (0 a 1M de tokens)</strong><span data-astro-cid-mofrftzv>Por que o tester roda no GPT-6 Luna e o explorer fica no Flash 1214.</span></figcaption><ul class="space-y-4" data-astro-cid-mofrftzv><li data-astro-cid-mofrftzv><div class="flex flex-wrap items-baseline justify-between gap-2 text-sm" data-astro-cid-mofrftzv><strong class="font-semibold text-foreground" data-astro-cid-mofrftzv>Claude Haiku 5.5</strong><span class="font-mono text-xs text-muted-foreground" data-astro-cid-mofrftzv>US$ 0,10 / 0,50 até 100K</span></div><div class="mt-1.5 flex h-4 w-full overflow-hidden rounded bg-(--chart-track)" data-astro-cid-mofrftzv><div aria-hidden="true" class="h-full bg-(--chart-quiet)" style="width:10%" data-astro-cid-mofrftzv></div><div aria-hidden="true" class="h-full flex-1 bg-(--chart-warn-soft)" data-astro-cid-mofrftzv></div></div><div class="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs" data-astro-cid-mofrftzv><span class="font-mono font-semibold text-(--chart-warn)" data-astro-cid-mofrftzv>5x acima de 100K</span><span class="text-muted-foreground" data-astro-cid-mofrftzv>Logs longos passam de 100K fácil</span></div></li><li data-astro-cid-mofrftzv><div class="flex flex-wrap items-baseline justify-between gap-2 text-sm" data-astro-cid-mofrftzv><strong class="font-semibold text-foreground" data-astro-cid-mofrftzv>GPT-6 Luna</strong><span class="font-mono text-xs text-muted-foreground" data-astro-cid-mofrftzv>US$ 0,10 / 0,50 até 272K</span></div><div class="mt-1.5 flex h-4 w-full overflow-hidden rounded bg-(--chart-track)" data-astro-cid-mofrftzv><div aria-hidden="true" class="h-full bg-(--chart-quiet)" style="width:27.2%" data-astro-cid-mofrftzv></div><div aria-hidden="true" class="h-full flex-1 bg-(--chart-warn-soft)" data-astro-cid-mofrftzv></div></div><div class="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs" data-astro-cid-mofrftzv><span class="font-mono font-semibold text-foreground" data-astro-cid-mofrftzv>5x acima de 272K</span><span class="text-muted-foreground" data-astro-cid-mofrftzv>Minha escolha para tester</span></div></li><li data-astro-cid-mofrftzv><div class="flex flex-wrap items-baseline justify-between gap-2 text-sm" data-astro-cid-mofrftzv><strong class="font-semibold text-foreground" data-astro-cid-mofrftzv>DeepSeek V4.1 Flash 1214</strong><span class="font-mono text-xs text-muted-foreground" data-astro-cid-mofrftzv>US$ 0,15 / 0,60 até 1M</span></div><div class="mt-1.5 flex h-4 w-full overflow-hidden rounded bg-(--chart-track)" data-astro-cid-mofrftzv><div aria-hidden="true" class="h-full bg-(--chart-1)" style="width:100%" data-astro-cid-mofrftzv></div></div><div class="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs" data-astro-cid-mofrftzv><span class="font-mono font-semibold text-(--chart-1)" data-astro-cid-mofrftzv>Preço plano até 1M</span><span class="text-muted-foreground" data-astro-cid-mofrftzv>Sem degrau + retenção zero</span></div></li></ul><div class="mt-4 flex justify-between border-t border-border pt-2 font-mono text-[11px] text-muted-foreground" data-astro-cid-mofrftzv><span data-astro-cid-mofrftzv>0</span><span data-astro-cid-mofrftzv>100K</span><span data-astro-cid-mofrftzv>272K</span><span data-astro-cid-mofrftzv>1M</span></div></figure>
+<ul>
+<li><strong>Por que o Kimi K3.1 Pro fica só para alto risco e escalonamento:</strong> melhores notas de agente de terminal da lista (Terminal-Bench 4.0 ~66 a 68, US$ 2 / US$ 10 por milhão, franquia de US$ 60, 1M de contexto), e é de uma <strong>família de modelo diferente</strong> do escritor em DeepSeek. Estudos sobre viés de autopreferência mostram que revisores da mesma família pegam mais leve com o código do escritor. O Kimi K3 antigo custa ~1,5x por token com franquia menor, então o K3.1 Pro substitui ele.</li>
+<li><strong>O que eu descartei:</strong> Hy4 Flash (barato, mas ~19 no Terminal-Bench 4.0; serve para chat, não para agente), MiMo V2.6 Pro (~35 no Terminal-Bench 4.0), MiniMax M4 (queima tokens de raciocínio numa franquia de US$ 15) e Muse Ember 1.1 (barato, mas limitado por região e sem garantia de retenção zero no Go).</li>
+</ul>
+<h2 id="hábitos-que-importam-mais-do-que-o-modelo">Hábitos que importam mais do que o modelo</h2>
+<p>Trocar o modelo ajuda, mas a maior parte da confiabilidade vem de como as tarefas são roteadas e de sete regras gravadas nos arquivos dos agentes:</p>
+<figure class="map not-prose" data-astro-cid-sjgek62v><figcaption data-astro-cid-sjgek62v>Como uma tarefa passa pelos 8 subagentes</figcaption><ol data-astro-cid-sjgek62v><li data-astro-cid-sjgek62v><strong data-astro-cid-sjgek62v>É pequena, custa dinheiro ou mexe em produção?</strong><p data-astro-cid-sjgek62v>Fica na thread principal. Subagentes não podem fazer perguntas em segundo plano, então edições pequenas e ações sensíveis ficam comigo.</p></li><li data-astro-cid-sjgek62v><strong data-astro-cid-sjgek62v>Se não, qual papel entra? (Um escritor por vez)</strong><dl data-astro-cid-sjgek62v><div data-astro-cid-sjgek62v><dt data-astro-cid-sjgek62v>Buscar em muitos arquivos (paralelo)</dt><dd data-astro-cid-sjgek62v><code data-astro-cid-sjgek62v>explorer</code><span class="model-tag" data-astro-cid-sjgek62v>DeepSeek V4.1 Flash 1214</span></dd></div><div data-astro-cid-sjgek62v><dt data-astro-cid-sjgek62v>Suítes longas de teste e logs grandes</dt><dd data-astro-cid-sjgek62v><code data-astro-cid-sjgek62v>tester</code><span class="model-tag" data-astro-cid-sjgek62v>GPT-6 Luna</span></dd></div><div data-astro-cid-sjgek62v><dt data-astro-cid-sjgek62v>Plano, spec ou auditoria em Markdown</dt><dd data-astro-cid-sjgek62v><code data-astro-cid-sjgek62v>planner</code><span class="model-tag" data-astro-cid-sjgek62v>DeepSeek V4.1 Flash 1214</span></dd></div><div data-astro-cid-sjgek62v><dt data-astro-cid-sjgek62v>Implementar uma tarefa delimitada + testes</dt><dd data-astro-cid-sjgek62v><code data-astro-cid-sjgek62v>worker</code><span class="model-tag" data-astro-cid-sjgek62v>DeepSeek V4.1 Flash 1214</span></dd></div><div data-astro-cid-sjgek62v><dt data-astro-cid-sjgek62v>Falha verificada sem explicação (1 tentativa)</dt><dd data-astro-cid-sjgek62v><code data-astro-cid-sjgek62v>escalation</code><span class="model-tag" data-astro-cid-sjgek62v>Kimi K3.1 Pro</span></dd></div></dl></li><li data-astro-cid-sjgek62v><strong data-astro-cid-sjgek62v>Revisão por risco (outra família no alto risco)</strong><div class="risk-grid" data-astro-cid-sjgek62v><div class="risk-box" data-astro-cid-sjgek62v><span class="risk-title" data-astro-cid-sjgek62v>Risco normal</span><p data-astro-cid-sjgek62v>UI, validação, refatoração comum</p><code data-astro-cid-sjgek62v>reviewer (Flash 1214)</code></div><div class="risk-box risk-full" data-astro-cid-sjgek62v><span class="risk-title" data-astro-cid-sjgek62v>Alto risco</span><p data-astro-cid-sjgek62v>Migrações, rotas, dados de clientes, pagamentos, autenticação</p><code data-astro-cid-sjgek62v>reviewer-strong (Kimi K3.1 Pro) + security-reviewer (V4 Pro)</code></div></div></li></ol></figure>
+<ol>
+<li><strong>Um escritor por vez.</strong> Leituras (<code>explorer</code>, <code>tester</code>) podem rodar em paralelo. Escritores em paralelo no mesmo código derrubam a taxa de sucesso quase pela metade.</li>
+<li><strong>Esconda o plano e a justificativa do revisor.</strong> Entregue para <code>reviewer</code> e <code>reviewer-strong</code> o diff congelado e os critérios de aceitação, nunca a explicação do autor. Estudos publicados mostram que esconder o enquadramento do autor recuperou de 70% a 94% das detecções de defeitos.</li>
+<li><strong>O revisor roda os testes de verdade e compara os arquivos de teste.</strong> Ele executa a suíte usando a configuração da branch base e faz diff dos testes contra a base. Teste apagado, skip novo ou asserção afrouxada bloqueiam a mudança.</li>
+<li><strong>Revisão por risco.</strong> Mudanças normais vão para <code>reviewer</code> (Flash). Mudanças de alto risco (migrações, rotas, escrita de dados de clientes, fluxos pagos, autenticação, pagamentos) vão para <code>reviewer-strong</code> (Kimi K3.1 Pro) e <code>security-reviewer</code> (V4 Pro).</li>
+<li><strong>No máximo três rodadas de revisão e diffs pequenos.</strong> Mantenha diffs perto de 100 linhas alteradas e evite ciclos infinitos de revisar, editar e revisar de novo.</li>
+<li><strong>Subagentes não podem fazer perguntas.</strong> Como rodam em segundo plano com <code>question</code> bloqueado, todo briefing precisa dizer o que fazer quando faltar alguma informação.</li>
+<li><strong>Escolha o modelo na largada.</strong> Trocar de modelo no meio da sessão joga fora o cache de prompt, que é onde está quase toda a economia de franquia.</li>
+</ol>
+<h2 id="o-que-eu-não-faria-no-go">O que eu não faria no Go</h2>
+<ul>
+<li>Não pagaria modelos fechados de fronteira para subagentes (uma comparação colocou modelos classe Opus cerca de 13x mais caros por menos de 1 ponto de benchmark).</li>
+<li>Não usaria a variante <code>-fast</code> do Flash, nem GLM-5.4 em papéis de alto volume, nem Hy4 Flash para trabalho de agente.</li>
+<li>Não rodaria várias revisões com Kimi K3.1 Pro em paralelo no plano de US$ 10.</li>
+</ul>
+<h2 id="ressalvas">Ressalvas</h2>
+<ul>
+<li>Preços, franquias e datas de lançamento vêm do JSON ao vivo do catálogo Go (<code>opencode.ai/inference/go/v1/models</code>), conferido em 17 de dezembro de 2026. A disponibilidade foi confirmada enviando um prompt de uma palavra para cada candidato em uma conta.</li>
+<li>As notas de benchmark vêm de notas de lançamento dos fabricantes e resumos agregados com harnesses diferentes. Trate como indicativo, não como comparação direta.</li>
+<li>A mistura de custo de franquia é uma estimativa, não uma medição de fatura.</li>
+</ul>
+<h2 id="como-instalar">Como instalar</h2>
+<ol>
+<li>Baixe <a href="../../../posts/opencode-go-subagents/opencode-agents.zip" download><code>opencode-agents.zip</code></a> (ou copie os arquivos individuais na tabela acima).</li>
+<li>Coloque os arquivos <code>.md</code> em <code>~/.config/opencode/agents/</code> para usar em todos os projetos, ou em <code>.opencode/agents/</code> dentro de um repositório. Confira antes se você já não tem arquivos com os mesmos nomes.</li>
+<li>Abra cada arquivo se quiser ajustar <code>model</code> ou <code>steps</code> para o seu plano (Go Plus ou Go Teams dão mais folga para Kimi K3.1 Pro e V4 Pro).</li>
+</ol>
+<p>Se você testar uma divisão melhor no plano de US$ 10, me manda no <a href="https://x.com/dayoffdev">X</a>. Quero ver.</p></article></div><hr class="my-8 border-dashed"><div id="post-fab" class="post-fab" data-pagefind-ignore><button type="button" class="post-fab-btn" aria-label="Neste post" popovertarget="toc-popover" data-has-toc><span class="post-fab-progress" aria-hidden="true"></span><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="post-fab-icon-toc size-6" viewBox="0 0 24 24" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" /><path d="M9 6h11M12 12h8M15 18h5M5 6v.01M8 12v.01M11 18v.01" /></svg><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="post-fab-icon-close size-6" viewBox="0 0 24 24" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" /><path d="M18 6 6 18M6 6l12 12" /></svg><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="post-fab-icon-top size-6" viewBox="0 0 24 24" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" /><path d="M12 5v14M16 9l-4-4M8 9l4-4" /></svg></button></div><div id="toc-popover" class="toc-popover" popover data-pagefind-ignore><nav aria-labelledby="toc-popover-label" data-toc-nav><h2 id="toc-popover-label" class="toc-label">Neste post</h2><ol><li><a href="#os-8-agentes">Os 8 agentes</a></li><li><a href="#como-os-limites-do-opencode-go-realmente-funcionam">Como os limites do OpenCode Go realmente funcionam</a></li><li><a href="#a-métrica-que-importa-custo-de-franquia-por-token">A métrica que importa: custo de franquia por token</a></li><li><a href="#hábitos-que-importam-mais-do-que-o-modelo">Hábitos que importam mais do que o modelo</a></li><li><a href="#o-que-eu-não-faria-no-go">O que eu não faria no Go</a></li><li><a href="#ressalvas">Ressalvas</a></li><li><a href="#como-instalar">Como instalar</a></li></ol><button type="button" class="toc-back-to-top" data-back-to-top><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="size-4" viewBox="0 0 24 24" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" /><path d="M12 5v14M16 9l-4-4M8 9l4-4" /></svg>Voltar ao topo</button></nav></div><script type="module">var e;function t(){e?.(),e=void 0;let t=document.documentElement,n=document.getElementById(`post-fab`),r=n?.querySelector(`button`),i=n?.querySelector(`.post-fab-progress`),a=document.getElementById(`toc-popover`),o=document.querySelector(`.toc-side > nav`);if(!n||!r||!i)return;let s=()=>{t.scrollTop=0,document.body.scrollTop=0},c=r.hasAttribute(`data-has-toc`),l=()=>{c||s()},u=()=>{a?.hidePopover&&a.matches(`:popover-open`)&&a.hidePopover()},d=e=>{let t=e.target;t.closest(`.toc-popover [data-back-to-top]`)?(s(),u()):t.closest(`.toc-popover a`)&&u()},f=e=>{let t=a?.querySelector(`nav > ol`);if(e.newState!==`open`||!t)return;let n=t.querySelector(`[aria-current]`);n&&t.scrollHeight>t.clientHeight&&(t.scrollTop=n.offsetTop-t.clientHeight/2)},p=null,m=0;function h(){m=0,n.toggleAttribute(`data-side-toc-hidden`,o?.offsetWidth===0),n.offsetWidth===0&&u();let e=t.scrollHeight-t.clientHeight,r=e>0?t.scrollTop/e:0;i.style.setProperty(`--progress`,`${r*100}%`);let a=c||r>.3;a!==p&&(n.toggleAttribute(`data-visible`,a),p=a)}let g=()=>{m||=requestAnimationFrame(h)};r.addEventListener(`click`,l),document.addEventListener(`click`,d),a?.addEventListener(`toggle`,f),addEventListener(`scroll`,g,{passive:!0}),addEventListener(`resize`,g),h(),e=()=>{r.removeEventListener(`click`,l),document.removeEventListener(`click`,d),a?.removeEventListener(`toggle`,f),removeEventListener(`scroll`,g),removeEventListener(`resize`,g),cancelAnimationFrame(m)}}document.addEventListener(`astro:page-load`,t),document.addEventListener(`astro:before-swap`,()=>e?.());</script><div class="sm:my-8 sm:flex sm:items-start sm:justify-between sm:gap-8"><div class="mt-4 mb-8 flex items-start justify-between gap-4 sm:my-0"><ul class="flex flex-wrap gap-4"><li><a data-astro-transition-scope="astro-bztu2lml-1" href="/pt/tags/opencode/" class="flex items-center gap-0.5 border-foreground border-b-2 border-dashed hover:border-accent hover:text-accent hover:-mt-0.5 focus-visible:text-accent focus-visible:border-none text-sm"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="opacity-80 size-4" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="M5 9h14M5 15h14M11 4 7 20M17 4l-4 16" /></svg>opencode</a></li><li><a data-astro-transition-scope="astro-bztu2lml-2" href="/pt/tags/subagents/" class="flex items-center gap-0.5 border-foreground border-b-2 border-dashed hover:border-accent hover:text-accent hover:-mt-0.5 focus-visible:text-accent focus-visible:border-none text-sm"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="opacity-80 size-4" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="M5 9h14M5 15h14M11 4 7 20M17 4l-4 16" /></svg>subagents</a></li></ul></div><div class="flex flex-none flex-col items-center justify-center gap-1 sm:items-end"><span class="italic">Compartilhe este post:</span><div class="text-center"><a href="https://x.com/intent/post?url=https://dayof.github.io/pt/posts/opencode-go-subagents/" title="Compartilhar este post no X" target="_blank" rel="noopener noreferrer" class="group inline-flex items-center gap-1 hover:text-accent scale-90 p-2 hover:rotate-6 sm:p-1"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="m4 4 11.733 16H20L8.267 4zM4 20l6.768-6.768m2.46-2.46L20 4" /></svg><span class="sr-only">Compartilhar este post no X</span></a><a href="https://wa.me/?text=https://dayof.github.io/pt/posts/opencode-go-subagents/" title="Compartilhar este post no Whatsapp" target="_blank" rel="noopener noreferrer" class="group inline-flex items-center gap-1 hover:text-accent scale-90 p-2 hover:rotate-6 sm:p-1"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="m3 21 1.65-3.8a9 9 0 1 1 3.4 2.9z" /><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0za5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" /></svg><span class="sr-only">Compartilhar este post no Whatsapp</span></a><a href="https://t.me/share/url?url=https://dayof.github.io/pt/posts/opencode-go-subagents/" title="Compartilhar este post no Telegram" target="_blank" rel="noopener noreferrer" class="group inline-flex items-center gap-1 hover:text-accent scale-90 p-2 hover:rotate-6 sm:p-1"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="m15 10-4 4 6 6 4-16-18 7 4 2 2 6 3-4" /></svg><span class="sr-only">Compartilhar este post no Telegram</span></a></div></div></div><div data-pagefind-ignore><aside class="bg-surface border-border mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 rounded-lg border p-5"><p class="max-w-md">Sou a Dayanne. Escrevo sobre modelos abertos pequenos e sobre programar com agentes.</p><p><span class="text-muted-foreground me-2">Acompanhe:</span><a href="https://x.com/dayoffdev" class="hover:text-accent me-4 font-medium underline underline-offset-4">X</a><a href="https://www.linkedin.com/in/dayoff" class="hover:text-accent me-4 font-medium underline underline-offset-4">LinkedIn</a><a href="/pt/rss.xml" class="hover:text-accent me-4 font-medium underline underline-offset-4">RSS</a></p></aside></div><hr class="my-8 border-dashed"><div data-pagefind-ignore class="my-8 grid grid-cols-1 gap-6 sm:grid-cols-2"><a href="/pt/posts/claude-code-subagents/" class="flex w-full gap-1 hover:opacity-75"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="inline-block flex-none rtl:rotate-180" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="M5 12h14M5 12l6 6M5 12l6-6" /></svg><div><span>Post anterior</span><div class="text-accent text-sm">Os 9 subagentes do Claude Code que eu uso, e quando não uso</div></div></a></div></main><footer class="app-layout mt-auto"><div class="border-border flex flex-col items-center justify-between border-t py-6 sm:flex-row-reverse sm:py-4"><div class="flex flex-wrap items-center gap-1"><a href="https://x.com/dayoffdev" title="Dayanne Fernandes on X" class="group inline-flex items-center gap-1 hover:text-accent p-2 hover:rotate-6 sm:p-1"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="m4 4 11.733 16H20L8.267 4zM4 20l6.768-6.768m2.46-2.46L20 4" /></svg><span class="sr-only">Dayanne Fernandes on X</span></a><a href="https://github.com/Dayof" title="Dayanne Fernandes on Github" class="group inline-flex items-center gap-1 hover:text-accent p-2 hover:rotate-6 sm:p-1"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" /></svg><span class="sr-only">Dayanne Fernandes on Github</span></a><a href="https://www.linkedin.com/in/dayoff" title="Dayanne Fernandes on Linkedin" class="group inline-flex items-center gap-1 hover:text-accent p-2 hover:rotate-6 sm:p-1"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="M8 11v5M8 8v.01M12 16v-5M16 16v-3a2 2 0 1 0-4 0" /><path d="M3 7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" /></svg><span class="sr-only">Dayanne Fernandes on Linkedin</span></a></div><div class="my-2 flex flex-col items-center whitespace-nowrap sm:flex-row"><span>Copyright &#169; 2026</span><span class="hidden sm:inline">&nbsp;|&nbsp;</span><span>Todos os direitos reservados.</span></div></div></footer><script type="module">var e=`theme`,t=`light`,n=`dark`;function r(){return localStorage.getItem(e)||(window.matchMedia(`(prefers-color-scheme: dark)`).matches?n:t)}var i=window.__theme?.value??r();function a(){localStorage.setItem(e,i),o()}function o(){let e=document.firstElementChild;e?.setAttribute(`data-theme`,i),e?.classList.toggle(`dark`,i===n),document.querySelector(`#theme-btn`)?.setAttribute(`aria-label`,i);let t=window.getComputedStyle(document.body).backgroundColor;document.querySelector(`meta[name='theme-color']`)?.setAttribute(`content`,t)}function s(){o(),document.querySelector(`#theme-btn`)?.addEventListener(`click`,()=>{i=i===t?n:t,a()})}s(),document.addEventListener(`astro:after-swap`,s),document.addEventListener(`astro:before-swap`,e=>{let t=document.querySelector(`meta[name='theme-color']`)?.getAttribute(`content`);t&&e.newDocument.querySelector(`meta[name='theme-color']`)?.setAttribute(`content`,t)}),window.matchMedia(`(prefers-color-scheme: dark)`).addEventListener(`change`,({matches:e})=>{i=e?n:t,a()});</script><script type="module">document.addEventListener(`click`,e=>{let t=e.target.closest(`a[download], [data-copy-agent]`);if(t){if(t instanceof HTMLAnchorElement){let e=t.pathname.split(`/`).pop()??``;window.umami?.track(`download`,{file:e})}else{let e=t.dataset.agent??``;window.umami?.track(`copy-agent`,{agent:e})}}});</script></body></html><script data-astro-rerun>
+  function createProgressBar() {
+    const progressContainer = document.createElement("div");
+    progressContainer.className =
+      "progress-container fixed top-0 z-10 h-1 w-full bg-background";
+
+    const progressBar = document.createElement("div");
+    progressBar.className = "progress-bar h-1 w-0 bg-accent";
+    progressBar.id = "myBar";
+
+    progressContainer.appendChild(progressBar);
+    document.body.appendChild(progressContainer);
+  }
+  createProgressBar();
+
+  function updateScrollProgress() {
+    document.addEventListener("scroll", () => {
+      const winScroll =
+        document.body.scrollTop || document.documentElement.scrollTop;
+      const height =
+        document.documentElement.scrollHeight -
+        document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      if (document) {
+        const myBar = document.getElementById("myBar");
+        if (myBar) {
+          myBar.style.width = scrolled + "%";
+        }
+      }
+    });
+  }
+  updateScrollProgress();
+
+  function addHeadingLinks() {
+    const pt = document.documentElement.lang === "pt-BR";
+    const headings = Array.from(
+      document.querySelectorAll("#article :is(h2, h3, h4, h5, h6)")
+    );
+    for (const heading of headings) {
+      heading.classList.add("group");
+      const link = document.createElement("a");
+      link.className =
+        "heading-link ms-2 no-underline opacity-75 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
+      link.href = "#" + heading.id;
+      link.setAttribute(
+        "aria-label",
+        `${pt ? "Link para" : "Link to"} "${heading.textContent?.trim()}"`
+      );
+
+      const span = document.createElement("span");
+      span.ariaHidden = "true";
+      span.innerText = "#";
+      link.appendChild(span);
+      heading.appendChild(link);
+    }
+  }
+  addHeadingLinks();
+
+  function attachCopyButtons() {
+    const pt = document.documentElement.lang === "pt-BR";
+    const copyButtonLabel = pt ? "Copiar" : "Copy";
+    const codeBlocks = Array.from(document.querySelectorAll("pre"));
+
+    for (const codeBlock of codeBlocks) {
+      const wrapper = document.createElement("div");
+      wrapper.style.position = "relative";
+
+      const computedStyle = getComputedStyle(codeBlock);
+      const hasFileNameOffset =
+        computedStyle.getPropertyValue("--file-name-offset").trim() !== "";
+
+      const topClass = hasFileNameOffset
+        ? "top-(--file-name-offset)"
+        : "-top-3";
+
+      const copyButton = document.createElement("button");
+      copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-muted border border-muted px-2 py-1 text-xs leading-4 text-foreground font-medium`;
+      copyButton.innerHTML = copyButtonLabel;
+      codeBlock.setAttribute("tabindex", "0");
+      codeBlock.appendChild(copyButton);
+
+      codeBlock?.parentNode?.insertBefore(wrapper, codeBlock);
+      wrapper.appendChild(codeBlock);
+
+      copyButton.addEventListener("click", async () => {
+        await copyCode(codeBlock, copyButton);
+      });
+    }
+
+    async function copyCode(block, button) {
+      const code = block.querySelector("code");
+      const text = code?.innerText;
+
+      await navigator.clipboard.writeText(text ?? "");
+
+      button.innerText = pt ? "Copiado" : "Copied";
+
+      setTimeout(() => {
+        button.innerText = copyButtonLabel;
+      }, 700);
+    }
+  }
+  attachCopyButtons();
+
+  /** Accessible image lightbox for article images. */
+  function initLightbox() {
+    const article = document.getElementById("article");
+    if (!article) return;
+
+    const prefersReducedMotion = () =>
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let overlay = null;
+    let lastFocused = null;
+    let removeDragListeners = null;
+
+    // Defer attribute mutations so they don't push the LCP timestamp.
+    // Event listeners below use delegation and don't need the attributes to exist yet.
+    requestAnimationFrame(() => {
+      const images = Array.from(article.querySelectorAll("img"));
+      for (const image of images) {
+        if (image.closest("a")) continue;
+        image.setAttribute("role", "button");
+        image.setAttribute("tabindex", "0");
+        image.setAttribute("aria-haspopup", "dialog");
+        image.setAttribute(
+          "aria-label",
+          image.alt ? `Zoom image: ${image.alt}` : "Zoom image"
+        );
+      }
+    });
+
+    function open(src, alt, trigger) {
+      if (overlay) return;
+      lastFocused = trigger ?? document.activeElement;
+
+      overlay = document.createElement("div");
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute(
+        "aria-label",
+        alt ? `Image preview: ${alt}` : "Image preview"
+      );
+      overlay.className =
+        "fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/70 backdrop-blur-sm opacity-0 transition-opacity duration-200 motion-reduce:transition-none";
+
+      const closeButton = document.createElement("button");
+      closeButton.type = "button";
+      closeButton.setAttribute("aria-label", "Close image preview");
+      closeButton.className =
+        "absolute end-4 top-4 z-1 flex size-11 items-center justify-center rounded bg-black/50 text-3xl leading-none text-white";
+      closeButton.innerHTML = "&#10005;";
+      closeButton.addEventListener("click", close);
+
+      const image = document.createElement("img");
+      image.src = src;
+      image.alt = "";
+      image.className =
+        "max-h-[90dvh] max-w-[90dvw] cursor-default object-contain transition-transform duration-100 ease-out motion-reduce:transition-none data-[zoom=drag]:cursor-grabbing data-[zoom=drag]:transition-none data-[zoom=in]:cursor-grab";
+
+      overlay.append(closeButton, image);
+      overlay.addEventListener("click", e => {
+        if (e.target === overlay && currentScale <= 1) close();
+      });
+
+      let currentScale = 1;
+      let translateX = 0;
+      let translateY = 0;
+      let initialDist = 0;
+      let initialScale = 1;
+      let panStartX = 0;
+      let panStartY = 0;
+      let panStartTranslateX = 0;
+      let panStartTranslateY = 0;
+      let lastTapTime = 0;
+
+      function applyTransform() {
+        image.style.transform = `scale(${currentScale}) translate(${translateX}px, ${translateY}px)`;
+        // A backdrop click only closes at fit size, so drop the zoom-out cursor while zoomed.
+        overlay?.classList.toggle("cursor-zoom-out", currentScale <= 1);
+      }
+
+      function resetTransform() {
+        currentScale = 1;
+        translateX = 0;
+        translateY = 0;
+        image.style.transform = "";
+        image.removeAttribute("data-zoom");
+        overlay?.classList.add("cursor-zoom-out");
+      }
+
+      // Keep the zoomed image from being panned past its edges.
+      function clampTranslate() {
+        if (!overlay) return;
+        const maxX = Math.max(
+          0,
+          (image.clientWidth - overlay.clientWidth / currentScale) / 2
+        );
+        const maxY = Math.max(
+          0,
+          (image.clientHeight - overlay.clientHeight / currentScale) / 2
+        );
+        translateX = Math.min(maxX, Math.max(-maxX, translateX));
+        translateY = Math.min(maxY, Math.max(-maxY, translateY));
+      }
+
+      overlay.addEventListener(
+        "touchstart",
+        e => {
+          const t = e.touches;
+          if (t.length === 2) {
+            image.setAttribute("data-zoom", "drag");
+            initialDist = Math.hypot(
+              t[1].clientX - t[0].clientX,
+              t[1].clientY - t[0].clientY
+            );
+            initialScale = currentScale;
+          } else if (t.length === 1) {
+            const now = Date.now();
+            if (now - lastTapTime < 300) {
+              e.preventDefault();
+              if (currentScale > 1) {
+                resetTransform();
+              } else {
+                currentScale = 2;
+                translateX = 0;
+                translateY = 0;
+                applyTransform();
+                image.setAttribute("data-zoom", "in");
+              }
+              lastTapTime = 0;
+              panStartX = t[0].clientX;
+              panStartY = t[0].clientY;
+              panStartTranslateX = translateX;
+              panStartTranslateY = translateY;
+            } else {
+              lastTapTime = now;
+              if (currentScale > 1) {
+                image.setAttribute("data-zoom", "drag");
+                panStartX = t[0].clientX;
+                panStartY = t[0].clientY;
+                panStartTranslateX = translateX;
+                panStartTranslateY = translateY;
+              }
+            }
+          }
+        },
+        { passive: false }
+      );
+
+      overlay.addEventListener(
+        "touchmove",
+        e => {
+          const t = e.touches;
+          if (t.length === 2) {
+            e.preventDefault();
+            const dist = Math.hypot(
+              t[1].clientX - t[0].clientX,
+              t[1].clientY - t[0].clientY
+            );
+            const oldScale = currentScale;
+            currentScale = Math.min(
+              4,
+              Math.max(1, initialScale * (dist / initialDist))
+            );
+
+            // Zoom to the geometric center of the two fingers
+            const midX = (t[0].clientX + t[1].clientX) / 2;
+            const midY = (t[0].clientY + t[1].clientY) / 2;
+            const ox = overlay.clientWidth / 2;
+            const oy = overlay.clientHeight / 2;
+            translateX =
+              (midX - ox) * (1 / currentScale - 1 / oldScale) + translateX;
+            translateY =
+              (midY - oy) * (1 / currentScale - 1 / oldScale) + translateY;
+            clampTranslate();
+            applyTransform();
+          } else if (t.length === 1) {
+            if (currentScale > 1) {
+              e.preventDefault();
+              image.setAttribute("data-zoom", "drag");
+              translateX =
+                panStartTranslateX + (t[0].clientX - panStartX) / currentScale;
+              translateY =
+                panStartTranslateY + (t[0].clientY - panStartY) / currentScale;
+              clampTranslate();
+              applyTransform();
+            } else {
+              e.preventDefault();
+            }
+          }
+        },
+        { passive: false }
+      );
+
+      overlay.addEventListener("touchend", e => {
+        if (e.touches.length === 0) {
+          if (currentScale > 1) {
+            image.setAttribute("data-zoom", "in");
+          } else {
+            image.removeAttribute("data-zoom");
+          }
+          if (currentScale <= 1.05) resetTransform();
+        }
+      });
+
+      overlay.addEventListener("touchcancel", e => {
+        if (e.touches.length === 0) {
+          if (currentScale > 1) {
+            image.setAttribute("data-zoom", "in");
+          } else {
+            image.removeAttribute("data-zoom");
+          }
+          if (currentScale <= 1.05) resetTransform();
+        }
+      });
+
+      overlay.addEventListener(
+        "wheel",
+        e => {
+          e.preventDefault();
+          const oldScale = currentScale;
+          const delta = -e.deltaY * 0.001;
+          currentScale = Math.min(4, Math.max(1, currentScale * (1 + delta)));
+
+          if (currentScale <= 1.05) {
+            resetTransform();
+          } else {
+            image.setAttribute("data-zoom", "in");
+            // Zoom to cursor: adjust translate so the point under cursor stays fixed
+            const ox = overlay.clientWidth / 2;
+            const oy = overlay.clientHeight / 2;
+            translateX =
+              (e.clientX - ox) * (1 / currentScale - 1 / oldScale) + translateX;
+            translateY =
+              (e.clientY - oy) * (1 / currentScale - 1 / oldScale) + translateY;
+            clampTranslate();
+            applyTransform();
+          }
+        },
+        { passive: false }
+      );
+
+      let isMouseDown = false;
+      let mouseStartX = 0;
+      let mouseStartY = 0;
+
+      overlay.addEventListener("mousedown", e => {
+        if (e.button !== 0 || currentScale <= 1) return;
+        if (e.target.closest("button")) return;
+        isMouseDown = true;
+        mouseStartX = e.clientX;
+        mouseStartY = e.clientY;
+        panStartTranslateX = translateX;
+        panStartTranslateY = translateY;
+        image.setAttribute("data-zoom", "drag");
+        e.preventDefault();
+      });
+
+      function onMouseMove(e) {
+        if (!isMouseDown || !overlay) return;
+        translateX =
+          panStartTranslateX + (e.clientX - mouseStartX) / currentScale;
+        translateY =
+          panStartTranslateY + (e.clientY - mouseStartY) / currentScale;
+        clampTranslate();
+        applyTransform();
+      }
+
+      function onMouseUp() {
+        if (!isMouseDown) return;
+        isMouseDown = false;
+        if (currentScale > 1) {
+          image.setAttribute("data-zoom", "in");
+        } else {
+          image.removeAttribute("data-zoom");
+        }
+      }
+
+      document.addEventListener("mousemove", onMouseMove);
+      document.addEventListener("mouseup", onMouseUp);
+      removeDragListeners = () => {
+        document.removeEventListener("mousemove", onMouseMove);
+        document.removeEventListener("mouseup", onMouseUp);
+      };
+
+      document.body.appendChild(overlay);
+      document.documentElement.style.overflow = "hidden";
+      document.addEventListener("keydown", onKeyDown);
+      window.__closeLightbox = close;
+
+      requestAnimationFrame(() => overlay?.classList.add("opacity-100"));
+      closeButton.focus();
+    }
+
+    function close() {
+      if (!overlay) return;
+      const el = overlay;
+      overlay = null;
+      el.classList.add("pointer-events-none");
+      window.__closeLightbox = null;
+
+      document.removeEventListener("keydown", onKeyDown);
+      removeDragListeners?.();
+      removeDragListeners = null;
+      document.documentElement.style.overflow = "";
+      lastFocused?.focus();
+      lastFocused = null;
+
+      if (prefersReducedMotion()) {
+        el.remove();
+        return;
+      }
+      const remove = () => el.remove();
+      el.addEventListener("transitionend", remove, { once: true });
+      setTimeout(remove, 250); // fallback in case transitionend never fires
+      el.classList.remove("opacity-100");
+    }
+
+    function onKeyDown(e) {
+      if (e.key === "Escape") {
+        close();
+      } else if (e.key === "Tab") {
+        trapFocus(e);
+      }
+    }
+
+    // Keep keyboard focus inside the open dialog.
+    function trapFocus(e) {
+      if (!overlay) return;
+      const focusables = overlay.querySelectorAll(
+        'a[href], button, [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
+    function triggerFromEvent(e) {
+      const image = e.target.closest("img");
+      if (!image || !article.contains(image) || image.closest("a")) return null;
+      return image;
+    }
+
+    function activate(image) {
+      open(image.currentSrc || image.src, image.alt, image);
+    }
+
+    article.addEventListener("click", e => {
+      const image = triggerFromEvent(e);
+      if (!image) return;
+      e.preventDefault();
+      activate(image);
+    });
+
+    article.addEventListener("keydown", e => {
+      if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+      const image = triggerFromEvent(e);
+      if (!image) return;
+      e.preventDefault();
+      activate(image);
+    });
+  }
+  initLightbox();
+
+  if (!window.__lightboxSwapBound) {
+    window.__lightboxSwapBound = true;
+    document.addEventListener("astro:before-swap", () =>
+      window.__closeLightbox?.()
+    );
+  }
+
+  document.addEventListener("astro:after-swap", () =>
+    window.scrollTo({ left: 0, top: 0, behavior: "instant" })
+  );
+</script>

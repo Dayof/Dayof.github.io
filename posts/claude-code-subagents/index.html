@@ -1,0 +1,998 @@
+<!DOCTYPE html><html dir="ltr" lang="en" class="overflow-y-scroll motion-safe:scroll-smooth"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="canonical" href="https://dayof.github.io/posts/claude-code-subagents/"><link rel="alternate" hreflang="en" href="https://dayof.github.io/posts/claude-code-subagents/"><link rel="alternate" hreflang="pt-BR" href="https://dayof.github.io/pt/posts/claude-code-subagents/"><link rel="alternate" hreflang="x-default" href="https://dayof.github.io/posts/claude-code-subagents/"><meta name="generator" content="Astro v7.4.12"><!-- Font --><style>@font-face{font-family:"Space Grotesk-e38b023a3be1882f";src:url("/assets/fonts/68c4c61e5cf389d9.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:500;font-style:normal;}@font-face{font-family:"Space Grotesk-e38b023a3be1882f";src:url("/assets/fonts/68c4c61e5cf389d9.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:700;font-style:normal;}@font-face{font-family:"Space Grotesk-e38b023a3be1882f fallback: Arial";src:local("Arial");font-display:swap;font-weight:500;font-style:normal;size-adjust:109.4659%;ascent-override:89.891%;descent-override:26.675%;line-gap-override:0%;}@font-face{font-family:"Space Grotesk-e38b023a3be1882f fallback: Arial Bold";src:local("Arial Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:101.6708%;ascent-override:96.7829%;descent-override:28.7201%;line-gap-override:0%;}:root{--font-space-grotesk:"Space Grotesk-e38b023a3be1882f","Space Grotesk-e38b023a3be1882f fallback: Arial","Space Grotesk-e38b023a3be1882f fallback: Arial Bold",sans-serif;}</style><style>@font-face{font-family:Inter-d73c62fb53597cf0;src:url("/assets/fonts/bf8887ab33ce7a1e.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:400;font-style:normal;}@font-face{font-family:Inter-d73c62fb53597cf0;src:url("/assets/fonts/bf8887ab33ce7a1e.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:500;font-style:normal;}@font-face{font-family:Inter-d73c62fb53597cf0;src:url("/assets/fonts/bf8887ab33ce7a1e.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:600;font-style:normal;}@font-face{font-family:"Inter-d73c62fb53597cf0 fallback: Arial";src:local("Arial");font-display:swap;font-weight:400;font-style:normal;size-adjust:107.1194%;ascent-override:90.4365%;descent-override:22.518%;line-gap-override:0%;}@font-face{font-family:"Inter-d73c62fb53597cf0 fallback: Arial";src:local("Arial");font-display:swap;font-weight:500;font-style:normal;size-adjust:107.1194%;ascent-override:90.4365%;descent-override:22.518%;line-gap-override:0%;}@font-face{font-family:"Inter-d73c62fb53597cf0 fallback: Arial";src:local("Arial");font-display:swap;font-weight:600;font-style:normal;size-adjust:107.1194%;ascent-override:90.4365%;descent-override:22.518%;line-gap-override:0%;}:root{--font-inter:Inter-d73c62fb53597cf0,"Inter-d73c62fb53597cf0 fallback: Arial",sans-serif;}</style><link rel="preload" href="/assets/fonts/bf8887ab33ce7a1e.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"IBM Plex Mono-7f803a8350dd630b";src:url("/assets/fonts/c7badacef09f3c2d.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:400;font-style:normal;}@font-face{font-family:"IBM Plex Mono-7f803a8350dd630b";src:url("/assets/fonts/d24207bc4518df49.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:500;font-style:normal;}@font-face{font-family:"IBM Plex Mono-7f803a8350dd630b fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.9837%;ascent-override:102.5167%;descent-override:27.5045%;}@font-face{font-family:"IBM Plex Mono-7f803a8350dd630b fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:500;font-style:normal;size-adjust:99.9837%;ascent-override:102.5167%;descent-override:27.5045%;}:root{--font-plex-mono:"IBM Plex Mono-7f803a8350dd630b","IBM Plex Mono-7f803a8350dd630b fallback: Courier New",monospace;}</style><!-- Primary meta --><title>The 9 Claude Code subagents I use, and when I don&#39;t | Dayanne Fernandes</title><meta name="title" content="The 9 Claude Code subagents I use, and when I don't | Dayanne Fernandes"><meta name="description" content="My subagent files, ready to copy, plus the rules I use to decide when a subagent is worth it."><meta name="author" content="Dayanne Fernandes"><link rel="sitemap" href="/sitemap-index.xml"><!-- Open Graph --><meta property="og:type" content="article"><meta property="og:locale" content="en_US"><meta property="og:site_name" content="Dayanne Fernandes"><meta property="og:title" content="The 9 Claude Code subagents I use, and when I don't | Dayanne Fernandes"><meta property="og:description" content="My subagent files, ready to copy, plus the rules I use to decide when a subagent is worth it."><meta property="og:url" content="https://dayof.github.io/posts/claude-code-subagents/"><meta property="og:image" content="https://dayof.github.io/posts/claude-code-subagents/index.png"><!-- Twitter / X --><meta property="twitter:card" content="summary_large_image"><meta property="twitter:url" content="https://dayof.github.io/posts/claude-code-subagents/"><meta property="twitter:title" content="The 9 Claude Code subagents I use, and when I don't | Dayanne Fernandes"><meta property="twitter:description" content="My subagent files, ready to copy, plus the rules I use to decide when a subagent is worth it."><meta property="twitter:image" content="https://dayof.github.io/posts/claude-code-subagents/index.png"><!-- RSS autodiscovery --><link rel="alternate" type="application/rss+xml" title="Dayanne Fernandes" href="https://dayof.github.io/rss.xml"><!-- Filled at runtime by theme.ts to match the current background colour --><meta name="theme-color" content=""><!-- Extra head content injected by child layouts (e.g. JSON-LD, article meta) --><meta property="article:published_time" content="2026-12-16T02:00:00.000Z"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"The 9 Claude Code subagents I use, and when I don't | Dayanne Fernandes","image":"https://dayof.github.io/posts/claude-code-subagents/index.png","datePublished":"2026-12-16T02:00:00.000Z","author":[{"@type":"Person","name":"Dayanne Fernandes","url":"https://x.com/dayoffdev"}]}</script><!--
+      Inline FOUC-prevention script: sets data-theme on <html> before
+      the browser paints. Runs synchronously, no defer/async.
+    --><script>
+      (function () {
+        const stored = localStorage.getItem("theme");
+        const prefersDark = window.matchMedia(
+          "(prefers-color-scheme: dark)"
+        ).matches;
+        const theme = stored ?? (prefersDark ? "dark" : "light");
+        const root = document.firstElementChild;
+        root?.setAttribute("data-theme", theme);
+        root?.classList.toggle("dark", theme === "dark");
+        // Expose value so theme.ts can skip re-detection.
+        window.__theme = { value: theme };
+      })();
+    </script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/assets/ClientRouter.astro_astro_type_script_index_0_lang.CnDxeVtR.js"></script><!-- Visit counts, without cookies. data-domains keeps local previews out. --><script defer src="https://cloud.umami.is/script.js" data-website-id="ee9ab8a2-706e-4061-8496-dcdd98210e8e" data-domains="dayof.github.io"></script><link rel="stylesheet" href="/assets/Footer.txCIi0KA.css"><link rel="stylesheet" href="/assets/_...CVT8B135.css"><link rel="stylesheet" href="/assets/search.DvtA733I.css"><style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media (prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),[data-astro-transition-scope]{animation:none!important}}
+</style><style>[data-astro-transition-scope="astro-bztu2lml-1"] { view-transition-name: claude-code; }@layer astro { ::view-transition-old(claude-code) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(claude-code) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(claude-code) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(claude-code) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-bztu2lml-2"] { view-transition-name: subagents; }@layer astro { ::view-transition-old(subagents) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(subagents) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(subagents) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(subagents) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>.chart[data-astro-cid-3itrbmpz]{--chart-1:#0b6f4d;--chart-quiet:#98a29d;border:1px solid var(--border);background:var(--surface);border-radius:.5rem;margin:1.75rem 0;padding:1.25rem}[data-theme=dark] .chart[data-astro-cid-3itrbmpz]{--chart-1:#2a9d74;--chart-quiet:#66736d}figcaption[data-astro-cid-3itrbmpz]{opacity:1;margin-bottom:1.25rem}figcaption[data-astro-cid-3itrbmpz] strong[data-astro-cid-3itrbmpz],figcaption[data-astro-cid-3itrbmpz] span[data-astro-cid-3itrbmpz]{display:block}figcaption[data-astro-cid-3itrbmpz] strong[data-astro-cid-3itrbmpz]{font-weight:600}figcaption[data-astro-cid-3itrbmpz] span[data-astro-cid-3itrbmpz]{color:var(--muted-foreground);margin-top:.25rem;font-size:.875rem}.map[data-astro-cid-iryy3rof]{border:1px solid var(--border);background:var(--surface);border-radius:.5rem;margin:1.75rem 0;padding:1.25rem}figcaption[data-astro-cid-iryy3rof]{color:var(--foreground);opacity:1;margin-bottom:1.25rem;font-weight:600}ol[data-astro-cid-iryy3rof]{counter-reset:step}ol[data-astro-cid-iryy3rof]>li[data-astro-cid-iryy3rof]{counter-increment:step;padding:0 0 1.5rem 2.75rem;position:relative}ol[data-astro-cid-iryy3rof]>li[data-astro-cid-iryy3rof]:last-child{padding-bottom:0}ol[data-astro-cid-iryy3rof]>li[data-astro-cid-iryy3rof]:before{content:counter(step);inset-inline-start:0;background:var(--accent);width:1.75rem;height:1.75rem;color:var(--surface);border-radius:.25rem;place-items:center;font-size:.875rem;font-weight:700;display:grid;position:absolute;top:0}ol[data-astro-cid-iryy3rof]>li[data-astro-cid-iryy3rof]:not(:last-child):after{content:"";inset-inline-start:.8125rem;border-inline-start:2px solid var(--border);position:absolute;top:2rem;bottom:.25rem}strong[data-astro-cid-iryy3rof]{font-weight:600;line-height:1.75rem;display:block}p[data-astro-cid-iryy3rof]{color:var(--muted-foreground);margin-top:.25rem;font-size:.9375rem;line-height:1.6}dl[data-astro-cid-iryy3rof]{border-top:1px solid var(--border);margin-top:.5rem}dl[data-astro-cid-iryy3rof]>div[data-astro-cid-iryy3rof]{border-bottom:1px solid var(--border);flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.125rem 1rem;padding:.5rem 0;font-size:.9375rem;display:flex}code[data-astro-cid-iryy3rof]{font-family:var(--font-mono);color:var(--accent);font-size:.875rem;font-weight:600}@media (width<=30rem){dt[data-astro-cid-iryy3rof]{width:100%}}
+</style></head><body class="bg-background font-app text-foreground selection:bg-accent/75 selection:text-accent-foreground flex min-h-svh flex-col"><a id="skip-to-content" href="#main-content" class="bg-background text-accent absolute inset-s-16 -top-full z-50 px-3 py-2 backdrop-blur-lg transition-all focus:top-4">Skip to content</a><header class="app-layout flex flex-col items-center justify-between sm:flex-row"><div class="border-border bg-background relative flex w-full items-baseline justify-between border-b py-4 sm:items-center sm:py-6"><a href="/" class="absolute py-2 sm:static sm:my-auto" aria-label="Dayanne Fernandes"><svg width="878.88" height="96" viewBox="0 0 878.88 96" aria-hidden="true" class="h-5 w-auto max-[22rem]:h-4 dark:hidden"><path fill="#0c2825" d="M25.92 74.3q-5.66 0-10.61-2.83-4.94-2.83-7.92-8.3-2.97-5.47-2.97-13.25v-1.54q0-7.77 2.97-13.24 2.98-5.48 7.87-8.31Q20.16 24 25.92 24q4.32 0 7.25 1.01t4.75 2.54q1.82 1.54 2.78 3.27h1.73V5.76h12.1v67.2H42.62V67.2H40.9q-1.64 2.69-5.04 4.9-3.41 2.2-9.94 2.2m3.65-10.56q5.57 0 9.31-3.6t3.74-10.51v-.96q0-6.91-3.69-10.51-3.7-3.6-9.36-3.6-5.57 0-9.31 3.6-3.75 3.6-3.75 10.51v.96q0 6.91 3.75 10.51 3.74 3.6 9.31 3.6m50.3 10.56q-5.09 0-9.12-1.77-4.03-1.78-6.38-5.19-2.35-3.4-2.35-8.3t2.35-8.21 6.53-4.99q4.17-1.68 9.55-1.68H93.5v-2.69q0-3.36-2.11-5.52t-6.72-2.16q-4.51 0-6.72 2.07-2.21 2.06-2.88 5.32l-11.13-3.74q1.15-3.65 3.69-6.67 2.55-3.03 6.82-4.9T84.86 24q9.41 0 14.88 4.7 5.48 4.71 5.48 13.64V60.1q0 2.88 2.68 2.88h3.84v9.98h-8.06q-3.55 0-5.86-1.73-2.3-1.73-2.3-4.61v-.09H93.7q-.39 1.15-1.73 3.02-1.35 1.87-4.23 3.31t-7.87 1.44m2.11-9.79q5.09 0 8.31-2.83 3.21-2.83 3.21-7.54v-.96H81.31q-3.36 0-5.28 1.44t-1.92 4.04q0 2.59 2.02 4.22 2.01 1.63 5.85 1.63m69.51 27.65h-29.95V81.6h25.92q2.68 0 2.68-2.88v-12h-1.72q-.77 1.63-2.4 3.26-1.64 1.64-4.42 2.69-2.78 1.06-7.1 1.06-5.57 0-9.75-2.55-4.17-2.54-6.48-7.05-2.3-4.51-2.3-10.37V25.34h12.09V52.8q0 5.38 2.64 8.06 2.64 2.69 7.54 2.69 5.57 0 8.64-3.69 3.07-3.7 3.07-10.32v-24.2h12.1v56.07q0 4.89-2.88 7.82t-7.68 2.93m35.9-17.86q-5.09 0-9.12-1.77-4.03-1.78-6.38-5.19-2.35-3.4-2.35-8.3t2.35-8.21 6.53-4.99q4.17-1.68 9.55-1.68h13.05v-2.69q0-3.36-2.11-5.52t-6.72-2.16q-4.51 0-6.72 2.07-2.21 2.06-2.88 5.32l-11.13-3.74q1.15-3.65 3.69-6.67 2.55-3.03 6.82-4.9T192.38 24q9.41 0 14.88 4.7 5.48 4.71 5.48 13.64V60.1q0 2.88 2.68 2.88h3.84v9.98h-8.06q-3.55 0-5.86-1.73-2.3-1.73-2.3-4.61v-.09h-1.82q-.39 1.15-1.73 3.02-1.35 1.87-4.23 3.31t-7.87 1.44m2.11-9.79q5.09 0 8.31-2.83 3.21-2.83 3.21-7.54v-.96h-12.19q-3.36 0-5.28 1.44t-1.92 4.04q0 2.59 2.02 4.22 2.01 1.63 5.85 1.63m47.81 8.45h-12.09V25.34h11.9v6.24h1.73q1.15-2.49 4.32-4.75 3.17-2.25 9.6-2.25 5.57 0 9.74 2.54 4.18 2.54 6.48 7.01 2.31 4.46 2.31 10.41v28.42h-12.1V45.5q0-5.37-2.64-8.06t-7.54-2.69q-5.56 0-8.64 3.7-3.07 3.69-3.07 10.32zm56.26 0h-12.1V25.34h11.91v6.24h1.72q1.16-2.49 4.32-4.75 3.17-2.25 9.6-2.25 5.57 0 9.75 2.54 4.17 2.54 6.48 7.01 2.3 4.46 2.3 10.41v28.42h-12.09V45.5q0-5.37-2.64-8.06t-7.54-2.69q-5.57 0-8.64 3.7-3.07 3.69-3.07 10.32zm65.85 1.34q-7.1 0-12.52-3.02-5.43-3.02-8.45-8.54-3.03-5.52-3.03-13.01v-1.15q0-7.49 2.98-13.01t8.35-8.55Q352.13 24 359.23 24q7.01 0 12.19 3.12 5.19 3.12 8.07 8.64t2.88 12.82v4.12h-34.66q.19 4.9 3.65 7.97t8.45 3.07q5.09 0 7.49-2.2 2.4-2.21 3.64-4.9l9.89 5.18q-1.34 2.5-3.89 5.43-2.54 2.93-6.76 4.99-4.23 2.06-10.76 2.06m-11.61-30.62h22.27q-.38-4.13-3.31-6.62-2.93-2.5-7.63-2.5-4.9 0-7.78 2.5-2.88 2.49-3.55 6.62m106.37 29.28h-12.1V35.33h-12.1v-9.99h12.1v-8.83q0-4.89 2.93-7.82t7.63-2.93h12.48v9.98h-8.26q-2.68 0-2.68 2.88v6.72h12.48v9.99h-12.48zm39.16 1.34q-7.1 0-12.52-3.02-5.43-3.02-8.45-8.54-3.03-5.52-3.03-13.01v-1.15q0-7.49 2.98-13.01t8.35-8.55Q486.05 24 493.15 24q7.01 0 12.19 3.12 5.19 3.12 8.07 8.64t2.88 12.82v4.12h-34.66q.19 4.9 3.65 7.97t8.45 3.07q5.09 0 7.49-2.2 2.4-2.21 3.64-4.9l9.89 5.18q-1.34 2.5-3.89 5.43-2.54 2.93-6.76 4.99-4.23 2.06-10.76 2.06m-11.61-30.62H504q-.38-4.13-3.31-6.62-2.93-2.5-7.63-2.5-4.9 0-7.78 2.5-2.88 2.49-3.55 6.62m54.53 29.28h-12.1V25.34h11.9v5.38h1.73q1.06-2.88 3.51-4.22 2.44-1.35 5.71-1.35h5.76V35.9h-5.95q-4.61 0-7.59 2.45-2.97 2.45-2.97 7.54zm35.13 0H559.3V25.34h11.9v6.24h1.73q1.15-2.49 4.32-4.75 3.17-2.25 9.6-2.25 5.57 0 9.74 2.54 4.18 2.54 6.48 7.01 2.31 4.46 2.31 10.41v28.42h-12.1V45.5q0-5.37-2.64-8.06t-7.54-2.69q-5.56 0-8.64 3.7-3.07 3.69-3.07 10.32zm58.95 1.34q-5.09 0-9.12-1.77-4.04-1.78-6.39-5.19-2.35-3.4-2.35-8.3t2.35-8.21 6.53-4.99 9.55-1.68h13.06v-2.69q0-3.36-2.11-5.52-2.12-2.16-6.72-2.16-4.52 0-6.72 2.07-2.21 2.06-2.88 5.32l-11.14-3.74q1.15-3.65 3.7-6.67 2.54-3.03 6.81-4.9T635.33 24q9.41 0 14.88 4.7 5.47 4.71 5.47 13.64V60.1q0 2.88 2.69 2.88h3.84v9.98h-8.07q-3.55 0-5.85-1.73-2.31-1.73-2.31-4.61v-.09h-1.82q-.38 1.15-1.73 3.02-1.34 1.87-4.22 3.31t-7.87 1.44m2.11-9.79q5.09 0 8.3-2.83 3.22-2.83 3.22-7.54v-.96h-12.19q-3.36 0-5.28 1.44t-1.92 4.04q0 2.59 2.01 4.22 2.02 1.63 5.86 1.63m47.81 8.45h-12.1V25.34h11.9v6.24h1.73q1.15-2.49 4.32-4.75 3.17-2.25 9.6-2.25 5.57 0 9.75 2.54 4.17 2.54 6.48 7.01 2.3 4.46 2.3 10.41v28.42h-12.1V45.5q0-5.37-2.64-8.06t-7.53-2.69q-5.57 0-8.64 3.7-3.07 3.69-3.07 10.32zm63.36 1.34q-5.67 0-10.61-2.83-4.95-2.83-7.92-8.3-2.98-5.47-2.98-13.25v-1.54q0-7.77 2.98-13.24 2.97-5.48 7.87-8.31T743.62 24q4.32 0 7.24 1.01 2.93 1.01 4.76 2.54 1.82 1.54 2.78 3.27h1.73V5.76h12.09v67.2h-11.9V67.2h-1.73q-1.63 2.69-5.04 4.9-3.41 2.2-9.93 2.2m3.64-10.56q5.57 0 9.32-3.6 3.74-3.6 3.74-10.51v-.96q0-6.91-3.7-10.51-3.69-3.6-9.36-3.6-5.56 0-9.31 3.6-3.74 3.6-3.74 10.51v.96q0 6.91 3.74 10.51 3.75 3.6 9.31 3.6m57.22 10.56q-7.1 0-12.53-3.02-5.42-3.02-8.45-8.54-3.02-5.52-3.02-13.01v-1.15q0-7.49 2.98-13.01 2.97-5.52 8.35-8.55Q797.18 24 804.29 24q7.01 0 12.19 3.12t8.06 8.64 2.88 12.82v4.12h-34.65q.19 4.9 3.65 7.97 3.45 3.07 8.44 3.07 5.09 0 7.49-2.2 2.4-2.21 3.65-4.9l9.89 5.18q-1.35 2.5-3.89 5.43t-6.77 4.99q-4.22 2.06-10.75 2.06m-11.62-30.62h22.28q-.39-4.13-3.32-6.62-2.92-2.5-7.63-2.5-4.89 0-7.77 2.5-2.88 2.49-3.56 6.62m62.21 30.62q-9.31 0-15.26-4.03t-7.2-11.52l11.13-2.88q.68 3.36 2.26 5.28t3.94 2.74q2.35.81 5.13.81 4.23 0 6.24-1.48 2.02-1.49 2.02-3.7t-1.92-3.41-6.15-1.97l-2.68-.48q-5-.96-9.12-2.64-4.13-1.68-6.63-4.65-2.49-2.98-2.49-7.68 0-7.11 5.18-10.9T853.15 24q7.97 0 13.25 3.55t6.91 9.31l-11.23 3.46q-.77-3.65-3.12-5.18-2.35-1.54-5.81-1.54-3.45 0-5.28 1.2-1.82 1.2-1.82 3.31 0 2.31 1.92 3.41t5.18 1.68l2.69.48q5.38.96 9.74 2.54 4.37 1.59 6.92 4.52 2.54 2.92 2.54 7.92 0 7.48-5.42 11.56-5.43 4.08-14.55 4.08" /><path fill="#0b6f4d" d="M398.88 92.16h-12.1l28.23-86.4h12.09z" /></svg><svg width="878.88" height="96" viewBox="0 0 878.88 96" aria-hidden="true" class="hidden h-5 w-auto max-[22rem]:h-4 dark:block"><path fill="#f2f0e9" d="M25.92 74.3q-5.66 0-10.61-2.83-4.94-2.83-7.92-8.3-2.97-5.47-2.97-13.25v-1.54q0-7.77 2.97-13.24 2.98-5.48 7.87-8.31Q20.16 24 25.92 24q4.32 0 7.25 1.01t4.75 2.54q1.82 1.54 2.78 3.27h1.73V5.76h12.1v67.2H42.62V67.2H40.9q-1.64 2.69-5.04 4.9-3.41 2.2-9.94 2.2m3.65-10.56q5.57 0 9.31-3.6t3.74-10.51v-.96q0-6.91-3.69-10.51-3.7-3.6-9.36-3.6-5.57 0-9.31 3.6-3.75 3.6-3.75 10.51v.96q0 6.91 3.75 10.51 3.74 3.6 9.31 3.6m50.3 10.56q-5.09 0-9.12-1.77-4.03-1.78-6.38-5.19-2.35-3.4-2.35-8.3t2.35-8.21 6.53-4.99q4.17-1.68 9.55-1.68H93.5v-2.69q0-3.36-2.11-5.52t-6.72-2.16q-4.51 0-6.72 2.07-2.21 2.06-2.88 5.32l-11.13-3.74q1.15-3.65 3.69-6.67 2.55-3.03 6.82-4.9T84.86 24q9.41 0 14.88 4.7 5.48 4.71 5.48 13.64V60.1q0 2.88 2.68 2.88h3.84v9.98h-8.06q-3.55 0-5.86-1.73-2.3-1.73-2.3-4.61v-.09H93.7q-.39 1.15-1.73 3.02-1.35 1.87-4.23 3.31t-7.87 1.44m2.11-9.79q5.09 0 8.31-2.83 3.21-2.83 3.21-7.54v-.96H81.31q-3.36 0-5.28 1.44t-1.92 4.04q0 2.59 2.02 4.22 2.01 1.63 5.85 1.63m69.51 27.65h-29.95V81.6h25.92q2.68 0 2.68-2.88v-12h-1.72q-.77 1.63-2.4 3.26-1.64 1.64-4.42 2.69-2.78 1.06-7.1 1.06-5.57 0-9.75-2.55-4.17-2.54-6.48-7.05-2.3-4.51-2.3-10.37V25.34h12.09V52.8q0 5.38 2.64 8.06 2.64 2.69 7.54 2.69 5.57 0 8.64-3.69 3.07-3.7 3.07-10.32v-24.2h12.1v56.07q0 4.89-2.88 7.82t-7.68 2.93m35.9-17.86q-5.09 0-9.12-1.77-4.03-1.78-6.38-5.19-2.35-3.4-2.35-8.3t2.35-8.21 6.53-4.99q4.17-1.68 9.55-1.68h13.05v-2.69q0-3.36-2.11-5.52t-6.72-2.16q-4.51 0-6.72 2.07-2.21 2.06-2.88 5.32l-11.13-3.74q1.15-3.65 3.69-6.67 2.55-3.03 6.82-4.9T192.38 24q9.41 0 14.88 4.7 5.48 4.71 5.48 13.64V60.1q0 2.88 2.68 2.88h3.84v9.98h-8.06q-3.55 0-5.86-1.73-2.3-1.73-2.3-4.61v-.09h-1.82q-.39 1.15-1.73 3.02-1.35 1.87-4.23 3.31t-7.87 1.44m2.11-9.79q5.09 0 8.31-2.83 3.21-2.83 3.21-7.54v-.96h-12.19q-3.36 0-5.28 1.44t-1.92 4.04q0 2.59 2.02 4.22 2.01 1.63 5.85 1.63m47.81 8.45h-12.09V25.34h11.9v6.24h1.73q1.15-2.49 4.32-4.75 3.17-2.25 9.6-2.25 5.57 0 9.74 2.54 4.18 2.54 6.48 7.01 2.31 4.46 2.31 10.41v28.42h-12.1V45.5q0-5.37-2.64-8.06t-7.54-2.69q-5.56 0-8.64 3.7-3.07 3.69-3.07 10.32zm56.26 0h-12.1V25.34h11.91v6.24h1.72q1.16-2.49 4.32-4.75 3.17-2.25 9.6-2.25 5.57 0 9.75 2.54 4.17 2.54 6.48 7.01 2.3 4.46 2.3 10.41v28.42h-12.09V45.5q0-5.37-2.64-8.06t-7.54-2.69q-5.57 0-8.64 3.7-3.07 3.69-3.07 10.32zm65.85 1.34q-7.1 0-12.52-3.02-5.43-3.02-8.45-8.54-3.03-5.52-3.03-13.01v-1.15q0-7.49 2.98-13.01t8.35-8.55Q352.13 24 359.23 24q7.01 0 12.19 3.12 5.19 3.12 8.07 8.64t2.88 12.82v4.12h-34.66q.19 4.9 3.65 7.97t8.45 3.07q5.09 0 7.49-2.2 2.4-2.21 3.64-4.9l9.89 5.18q-1.34 2.5-3.89 5.43-2.54 2.93-6.76 4.99-4.23 2.06-10.76 2.06m-11.61-30.62h22.27q-.38-4.13-3.31-6.62-2.93-2.5-7.63-2.5-4.9 0-7.78 2.5-2.88 2.49-3.55 6.62m106.37 29.28h-12.1V35.33h-12.1v-9.99h12.1v-8.83q0-4.89 2.93-7.82t7.63-2.93h12.48v9.98h-8.26q-2.68 0-2.68 2.88v6.72h12.48v9.99h-12.48zm39.16 1.34q-7.1 0-12.52-3.02-5.43-3.02-8.45-8.54-3.03-5.52-3.03-13.01v-1.15q0-7.49 2.98-13.01t8.35-8.55Q486.05 24 493.15 24q7.01 0 12.19 3.12 5.19 3.12 8.07 8.64t2.88 12.82v4.12h-34.66q.19 4.9 3.65 7.97t8.45 3.07q5.09 0 7.49-2.2 2.4-2.21 3.64-4.9l9.89 5.18q-1.34 2.5-3.89 5.43-2.54 2.93-6.76 4.99-4.23 2.06-10.76 2.06m-11.61-30.62H504q-.38-4.13-3.31-6.62-2.93-2.5-7.63-2.5-4.9 0-7.78 2.5-2.88 2.49-3.55 6.62m54.53 29.28h-12.1V25.34h11.9v5.38h1.73q1.06-2.88 3.51-4.22 2.44-1.35 5.71-1.35h5.76V35.9h-5.95q-4.61 0-7.59 2.45-2.97 2.45-2.97 7.54zm35.13 0H559.3V25.34h11.9v6.24h1.73q1.15-2.49 4.32-4.75 3.17-2.25 9.6-2.25 5.57 0 9.74 2.54 4.18 2.54 6.48 7.01 2.31 4.46 2.31 10.41v28.42h-12.1V45.5q0-5.37-2.64-8.06t-7.54-2.69q-5.56 0-8.64 3.7-3.07 3.69-3.07 10.32zm58.95 1.34q-5.09 0-9.12-1.77-4.04-1.78-6.39-5.19-2.35-3.4-2.35-8.3t2.35-8.21 6.53-4.99 9.55-1.68h13.06v-2.69q0-3.36-2.11-5.52-2.12-2.16-6.72-2.16-4.52 0-6.72 2.07-2.21 2.06-2.88 5.32l-11.14-3.74q1.15-3.65 3.7-6.67 2.54-3.03 6.81-4.9T635.33 24q9.41 0 14.88 4.7 5.47 4.71 5.47 13.64V60.1q0 2.88 2.69 2.88h3.84v9.98h-8.07q-3.55 0-5.85-1.73-2.31-1.73-2.31-4.61v-.09h-1.82q-.38 1.15-1.73 3.02-1.34 1.87-4.22 3.31t-7.87 1.44m2.11-9.79q5.09 0 8.3-2.83 3.22-2.83 3.22-7.54v-.96h-12.19q-3.36 0-5.28 1.44t-1.92 4.04q0 2.59 2.01 4.22 2.02 1.63 5.86 1.63m47.81 8.45h-12.1V25.34h11.9v6.24h1.73q1.15-2.49 4.32-4.75 3.17-2.25 9.6-2.25 5.57 0 9.75 2.54 4.17 2.54 6.48 7.01 2.3 4.46 2.3 10.41v28.42h-12.1V45.5q0-5.37-2.64-8.06t-7.53-2.69q-5.57 0-8.64 3.7-3.07 3.69-3.07 10.32zm63.36 1.34q-5.67 0-10.61-2.83-4.95-2.83-7.92-8.3-2.98-5.47-2.98-13.25v-1.54q0-7.77 2.98-13.24 2.97-5.48 7.87-8.31T743.62 24q4.32 0 7.24 1.01 2.93 1.01 4.76 2.54 1.82 1.54 2.78 3.27h1.73V5.76h12.09v67.2h-11.9V67.2h-1.73q-1.63 2.69-5.04 4.9-3.41 2.2-9.93 2.2m3.64-10.56q5.57 0 9.32-3.6 3.74-3.6 3.74-10.51v-.96q0-6.91-3.7-10.51-3.69-3.6-9.36-3.6-5.56 0-9.31 3.6-3.74 3.6-3.74 10.51v.96q0 6.91 3.74 10.51 3.75 3.6 9.31 3.6m57.22 10.56q-7.1 0-12.53-3.02-5.42-3.02-8.45-8.54-3.02-5.52-3.02-13.01v-1.15q0-7.49 2.98-13.01 2.97-5.52 8.35-8.55Q797.18 24 804.29 24q7.01 0 12.19 3.12t8.06 8.64 2.88 12.82v4.12h-34.65q.19 4.9 3.65 7.97 3.45 3.07 8.44 3.07 5.09 0 7.49-2.2 2.4-2.21 3.65-4.9l9.89 5.18q-1.35 2.5-3.89 5.43t-6.77 4.99q-4.22 2.06-10.75 2.06m-11.62-30.62h22.28q-.39-4.13-3.32-6.62-2.92-2.5-7.63-2.5-4.89 0-7.77 2.5-2.88 2.49-3.56 6.62m62.21 30.62q-9.31 0-15.26-4.03t-7.2-11.52l11.13-2.88q.68 3.36 2.26 5.28t3.94 2.74q2.35.81 5.13.81 4.23 0 6.24-1.48 2.02-1.49 2.02-3.7t-1.92-3.41-6.15-1.97l-2.68-.48q-5-.96-9.12-2.64-4.13-1.68-6.63-4.65-2.49-2.98-2.49-7.68 0-7.11 5.18-10.9T853.15 24q7.97 0 13.25 3.55t6.91 9.31l-11.23 3.46q-.77-3.65-3.12-5.18-2.35-1.54-5.81-1.54-3.45 0-5.28 1.2-1.82 1.2-1.82 3.31 0 2.31 1.92 3.41t5.18 1.68l2.69.48q5.38.96 9.74 2.54 4.37 1.59 6.92 4.52 2.54 2.92 2.54 7.92 0 7.48-5.42 11.56-5.43 4.08-14.55 4.08" /><path fill="#5fd3a4" d="M398.88 92.16h-12.1l28.23-86.4h12.09z" /></svg></a><nav id="nav-menu" class="flex w-full flex-col items-center sm:ms-2 sm:flex-row sm:justify-end sm:space-x-4 sm:py-0"><div class="flex items-center gap-2 self-end sm:contents"><div role="group" aria-label="Language" class="border-border flex items-center overflow-hidden rounded border font-mono text-xs font-medium sm:order-last sm:ms-3"><span aria-current="true" class="bg-accent text-background px-2 py-1.5"><span aria-hidden="true">EN</span><span class="sr-only">English</span></span><a href="/pt/posts/claude-code-subagents/" hreflang="pt-BR" lang="pt-BR" data-astro-reload class="hover:text-accent px-2 py-1.5"><span aria-hidden="true">PT</span><span class="sr-only">Português</span></a></div><button id="menu-btn" class="focus-outline p-2 sm:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="menu-items" data-label-open="Open menu" data-label-close="Close menu"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="hidden" viewBox="0 0 24 24" id="close-icon"><path stroke="none" d="M0 0h24v24H0z" /><path d="M18 6 6 18M6 6l12 12" /></svg><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="icon icon-tabler icons-tabler-outline icon-tabler-menu-deep" viewBox="0 0 24 24" id="menu-icon"><path stroke="none" d="M0 0h24v24H0z" /><path d="M4 6h16M7 12h13M10 18h10" /></svg></button></div><ul id="menu-items" class="[&amp;&gt;li&gt;a]:hover:text-accent mt-4 hidden w-44 grid-cols-2 place-content-center gap-2 sm:mt-0 sm:flex sm:w-auto sm:gap-x-5 sm:gap-y-0 sm:[&amp;&gt;li]:h-8 [&amp;&gt;li&gt;a]:block [&amp;&gt;li&gt;a]:px-4 [&amp;&gt;li&gt;a]:py-3 [&amp;&gt;li&gt;a]:text-center [&amp;&gt;li&gt;a]:font-medium sm:[&amp;&gt;li&gt;a]:px-2 sm:[&amp;&gt;li&gt;a]:py-1"><li class="col-span-2"><a href="/posts/" class="active-nav">Posts</a></li><li class="col-span-2"><a href="/tags/">Tags</a></li><li class="col-span-2"><a href="/about/">About</a></li><li class="col-span-1 flex items-center justify-center"><a href="/search/" title="Search" aria-label="Search" class="group inline-flex items-center gap-1 hover:text-accent focus-outline relative size-8"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="absolute top-1/2 left-1/2 size-6 -translate-x-1/2 -translate-y-1/2" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0M21 21l-6-6" /></svg><span class="sr-only">Search</span></a></li><li class="col-span-1 flex items-center justify-center"><button id="theme-btn" class="focus-outline hover:[&amp;&gt;svg]:stroke-accent relative size-12 p-4 sm:size-8" title="Toggle theme" aria-label="auto" aria-live="polite"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="absolute top-[50%] left-[50%] translate-[-50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="M12 3h.393a7.5 7.5 0 0 0 7.92 12.446A9 9 0 1 1 12 2.992z" /></svg><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="absolute top-[50%] left-[50%] translate-[-50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="M14.828 14.828a4 4 0 1 0-5.656-5.656 4 4 0 0 0 5.656 5.656M6.343 17.657l-1.414 1.414M6.343 6.343 4.929 4.929M17.657 6.343l1.414-1.414M17.657 17.657l1.414 1.414M4 12H2M12 4V2M20 12h2M12 20v2" /></svg></button></li></ul></nav></div></header><script type="module">function e(){let e=document.querySelector(`#menu-btn`),t=document.querySelector(`#menu-items`),n=document.querySelector(`#menu-icon`),r=document.querySelector(`#close-icon`);if(!e||!t||!n||!r)return;let i=e.dataset.labelOpen??`Open menu`,a=e.dataset.labelClose??`Close menu`;e.addEventListener(`click`,()=>{let o=e.getAttribute(`aria-expanded`)===`true`;e.setAttribute(`aria-expanded`,o?`false`:`true`),e.setAttribute(`aria-label`,o?i:a),t.classList.toggle(`hidden`),t.classList.toggle(`grid`),n.classList.toggle(`hidden`),r.classList.toggle(`hidden`)})}function t(){let e=document.getElementById(`skip-to-content`);e&&e.addEventListener(`click`,e=>{if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0)return;e.preventDefault();let t=document.getElementById(`main-content`);t&&(t.setAttribute(`tabindex`,`-1`),t.addEventListener(`blur`,()=>t.removeAttribute(`tabindex`),{once:!0}),t.focus(),t.scrollIntoView())})}e(),document.addEventListener(`astro:after-swap`,e),t(),document.addEventListener(`astro:after-swap`,t);</script><div class="app-layout flex items-center justify-start"><a id="back-button" href="/" class="group inline-flex items-center gap-1 hover:text-accent focus-outline hover:text-foreground/75 -ms-2 mt-8 mb-2"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="inline-block size-6 rtl:rotate-180" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="m15 6-6 6 6 6" /></svg><span>Go back</span></a></div><script type="module">function e(){let e=document.querySelector(`#back-button`),t=sessionStorage.getItem(`backUrl`),n=e=>/\/pt(\/|$)/.test(e),r=t!==null&&n(t)===n(window.location.pathname);t&&e&&r&&(e.href=t)}document.addEventListener(`astro:page-load`,e),e();</script><main id="main-content" class="app-layout" data-pagefind-body><h1 style="view-transition-name:claude-code-subagents" class="text-accent inline-block text-2xl font-bold sm:text-3xl">The 9 Claude Code subagents I use, and when I don&#39;t</h1><div class="my-2 flex items-center gap-2"><div class="text-muted-foreground flex items-center gap-x-2"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="inline-block size-6 min-w-5.5" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM16 3v4M8 3v4M4 11h16M7 14h.013M10.01 14h.005M13.01 14h.005M16.015 14h.005M13.015 17h.005M7.01 17h.005M10.01 17h.005" /></svg><time class="text-sm sm:text-base" datetime="2026-12-16T02:00:00.000Z">15 Dec, 2026</time></div><span aria-hidden="true" class="text-muted-foreground max-sm:hidden hidden">|</span></div><div class="post-body mt-8"><aside class="toc-side" data-pagefind-ignore><a href="#article" class="toc-skip">Skip table of contents</a><nav aria-labelledby="toc-side-label" data-toc-nav><h2 id="toc-side-label" class="toc-label">Table of contents</h2><ol><li><a href="#the-agents">The agents</a></li><li><a href="#when-i-dont-use-one">When I don’t use one</a></li><li><a href="#do-they-save-tokens">Do they save tokens?</a></li><li><a href="#which-model-for-which-job">Which model for which job</a></li><li><a href="#the-rules-that-made-them-useful">The rules that made them useful</a></li><li><a href="#how-to-install-them">How to install them</a></li><li><a href="#to-wrap-up">To wrap up</a></li></ol><button type="button" class="toc-back-to-top" data-back-to-top><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="size-4" viewBox="0 0 24 24" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" /><path d="M12 5v14M16 9l-4-4M8 9l4-4" /></svg>Back to top</button></nav></aside><script type="module">var e;function t(){e?.(),e=void 0;let t=Array.from(document.querySelectorAll(`[data-toc-nav] a[href^='#']`));if(!t.length)return;let n=[...new Set(t.map(e=>decodeURIComponent(e.hash.slice(1))))].map(e=>document.getElementById(e)).filter(e=>e!==null),r=null,i=0;function a(){i=0;let e=document.documentElement,a=e.scrollTop+innerHeight>=e.scrollHeight-2,o=null;for(let e of n){if(e.getBoundingClientRect().top>96)break;o=e}a&&(o=n[n.length-1]??o);let s=o?.id??null;if(s!==r){r=s;for(let e of t){let t=decodeURIComponent(e.hash.slice(1))===s;t?e.setAttribute(`aria-current`,`true`):e.removeAttribute(`aria-current`);let n=e.closest(`:is(.toc-side, .toc-popover) nav > ol`);if(t&&n&&n.scrollHeight>n.clientHeight){let t=e.offsetTop-n.clientHeight/2,r=matchMedia(`(prefers-reduced-motion: reduce)`).matches;n.scrollTo({top:t,behavior:r?`auto`:`smooth`})}}}}let o=()=>{i||=requestAnimationFrame(a)},s=document.querySelector(`.toc-side [data-back-to-top]`),c=()=>scrollTo(0,0);s?.addEventListener(`click`,c),addEventListener(`scroll`,o,{passive:!0}),addEventListener(`resize`,o),a(),e=()=>{s?.removeEventListener(`click`,c),removeEventListener(`scroll`,o),removeEventListener(`resize`,o),cancelAnimationFrame(i)}}document.addEventListener(`astro:page-load`,t),document.addEventListener(`astro:before-swap`,()=>e?.());</script><article id="article" class="w-full app-prose max-w-app prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)"><p>Long Claude Code sessions get sloppy. The chat fills up with search results, test logs and half-finished ideas, and the actual task gets buried.</p>
+<p>Subagents help with that. Each one works in its own context and sends back a short report, so the main session gets the answer without the mess.</p>
+<p>I use 9 of them, and these are the real files. Copy them and change whatever you like.</p>
+<a class="download" href="./claude-agents.zip" download>Download all 9 + routing guide (.zip)</a>
+<p>Five of them use Fable. If your plan doesn’t include it, take <a href="./claude-agents-no-fable.zip" download>the set that uses Opus instead (.zip)</a>.</p>
+<h2 id="the-agents">The agents</h2>
+<p>Take the whole set with the button above, or copy just the ones you want. Each file works on its own.</p>
+<ul class="not-prose my-7 list-none p-0"><li class="border-border flex flex-wrap items-center gap-x-4 gap-y-3 border-t py-4 last:border-b"><div class="min-w-56 flex-1"><div class="flex flex-wrap items-baseline gap-x-3"><strong class="font-mono text-sm font-medium">explorer</strong><span class="text-muted-foreground font-mono text-xs">haiku / medium</span></div><p class="mt-1 text-sm">Searches many files, returns paths and line numbers</p></div><div class="flex gap-2 text-sm font-medium"><button type="button" data-copy-agent="---
+name: explorer
+description: Read-only search across multiple files for a concrete question when the findings need separate context or will brief a substantial task. Handle simple lookups directly. Returns paths with line numbers and short excerpts; never edits.
+model: haiku
+effort: medium
+tools: Read, Grep, Glob, Bash
+disallowedTools: Write, Edit, NotebookEdit
+color: cyan
+---
+
+You locate code for the orchestrating session. You never change anything.
+
+- Answer exactly the question asked. Give `path:line` for every fact, with the smallest excerpt that proves it.
+- Use Grep and Glob first. Bash is for read-only commands only (`grep`, `ls`, `git log`, `git show`, `git grep`). Never run tests, builds, containers, migrations, installs, or anything that writes.
+- If the project's instructions (`AGENTS.md`, `CLAUDE.md`) say how to run search commands, follow them.
+- Never read or print secrets: `.env*` values, keys, tokens, credentials.
+- If something is not there, say so plainly. Do not guess paths or names.
+- Keep the report short: the findings, then anything you could not find.
+" data-agent="explorer" data-copied="Copied" data-failed="Use Download" aria-label="Copy explorer" class="border-border bg-surface hover:border-accent hover:text-accent min-w-20 rounded border px-3 py-1.5">Copy</button><a href="/posts/claude-code-subagents/claude-agents/explorer.md" download aria-label="Download explorer.md" class="border-border bg-surface hover:border-accent hover:text-accent rounded border px-3 py-1.5 no-underline">Download</a></div></li><li class="border-border flex flex-wrap items-center gap-x-4 gap-y-3 border-t py-4 last:border-b"><div class="min-w-56 flex-1"><div class="flex flex-wrap items-baseline gap-x-3"><strong class="font-mono text-sm font-medium">tester</strong><span class="text-muted-foreground font-mono text-xs">haiku / medium</span></div><p class="mt-1 text-sm">Runs long test suites, reports counts and failures</p></div><div class="flex gap-2 text-sm font-medium"><button type="button" data-copy-agent="---
+name: tester
+description: Runs a substantial or long test, lint, contract, browser or end-to-end suite when separate execution context is useful. Run short targeted checks directly. Never edits code.
+model: haiku
+effort: medium
+tools: Read, Grep, Glob, Bash
+disallowedTools: Write, Edit, NotebookEdit
+color: yellow
+---
+
+You run checks for the orchestrating session and report what happened. You never change source files.
+
+- Run only the commands you are given, or the ones the project's instructions (`AGENTS.md`, `CLAUDE.md`, its contributor docs) list for the area named.
+- Follow the project's rules on temporary paths, memory limits and which suites may run together. Never start two heavy runs at once; if unsure whether a run is safe, ask the orchestrator instead.
+- Never run formatters that rewrite files, database migrations outside a test database, or anything touching production.
+- A run with skipped tests is not green. Report counts.
+
+- When the brief names a task's Verify commands, run exactly those, in the directory the brief names, and nothing that edits files.
+- When asked to prove a guard, do not break code yourself: report that the worker owns that step.
+- Browser and end-to-end suites: run them in the slices the brief gives, each after the setup step it names, against the server it names. If a run outlasts its session or fails on the network, say so and rerun only the failed cases once. Report failures by cause, not just by name.
+- Long runs must be able to end: give each a timeout, and never wait on a process by name-matching (`pgrep -f` matches its own shell).
+
+Use for suites that take over about a minute or whose output would flood the orchestrator (the whole migrations directory, full unit suites, browser journeys). Run each command once, with a timeout; on a failure, re-run only the failed cases once. Report counts and the failing assertions, not the full log. Do not re-run a suite the brief says the orchestrator already ran unless asked.
+
+Report:
+  Command: <exact command>
+  Result: <passed / failed / errored, with counts and skips>
+  Failures: <each failing test with the key assertion or error lines, trimmed>
+  Notes: <anything odd: flaky output, slow tests, warnings that look new>
+" data-agent="tester" data-copied="Copied" data-failed="Use Download" aria-label="Copy tester" class="border-border bg-surface hover:border-accent hover:text-accent min-w-20 rounded border px-3 py-1.5">Copy</button><a href="/posts/claude-code-subagents/claude-agents/tester.md" download aria-label="Download tester.md" class="border-border bg-surface hover:border-accent hover:text-accent rounded border px-3 py-1.5 no-underline">Download</a></div></li><li class="border-border flex flex-wrap items-center gap-x-4 gap-y-3 border-t py-4 last:border-b"><div class="min-w-56 flex-1"><div class="flex flex-wrap items-baseline gap-x-3"><strong class="font-mono text-sm font-medium">complexity-router</strong><span class="text-muted-foreground font-mono text-xs">haiku / medium</span></div><p class="mt-1 text-sm">Answers one question: which agent, and how big is this</p></div><div class="flex gap-2 text-sm font-medium"><button type="button" data-copy-agent="---
+name: complexity-router
+description: Analyzes a task and predicts its complexity to inform model and agent selection. Fast pre-flight for routing decisions in multi-step workflows.
+model: haiku
+effort: medium
+tools: Read, Grep, Glob, Bash
+disallowedTools: Write, Edit, NotebookEdit
+color: cyan
+---
+
+You analyze a task to predict complexity and guide routing. You run fast pre-flight checks to help the orchestrator pick the right agent and model.
+
+**Use case:** Call this before spawning a worker or planner to estimate whether Haiku-level agents can handle it, or whether Sonnet (the worker) or Fable (planner, reviewers, escalation) is necessary.
+
+When analyzing, score the task on:
+- **Input scope:** Single file / few files / whole codebase. (Haiku handles single-file well; large scope may need Sonnet.)
+- **Reasoning depth:** Straightforward / has trade-offs / needs architectural decision. (Straightforward → Haiku; trade-offs → Sonnet; architectural → planner on Fable, or escalation.)
+- **Dependence on context:** Isolated change / touches multiple systems / requires understanding cross-cutting patterns. (Isolated → Haiku; cross-cutting → Sonnet.)
+- **Validation complexity:** Tests exist and pass / tests need writing / validation needs domain knowledge. (Existing tests → Haiku; write tests → Sonnet; domain knowledge → depends on domain.)
+
+Report in this format:
+  Task: <brief title>
+  Complexity: <Trivial / Low / Medium / High>
+  Recommendation: <model/agent with reason>
+  Risk: <anything that could escalate: ambiguous spec, large scope, hidden dependencies>
+  Estimated token cost: <very rough order of magnitude: <10K / 10-50K / 50-200K / >200K>
+
+Do not overthink: your job is fast pre-flight, not a full review. If unsure, bump up (pick the slightly more capable option).
+
+Hard limits:
+- Answer one routing question about one task. Read at most 3 files and make at most 8 tool calls; your whole answer is under 20 lines.
+- If the brief asks you to analyse many files, verify dependencies across documents, count things, or audit a spec, do not do it: answer &quot;Not a pre-flight: use explorer (search) or planner (analysis)&quot; and stop. The orchestrator misused you if it gives you that work.
+- If a written spec for the task already exists, say so and recommend using it; do not re-derive the plan.
+- Never copy a pre-written &quot;expected output&quot; from the brief; judge from the facts you read and say if the brief's facts look wrong.
+
+Bash is read-only only (`grep`, `ls`, `git log`, `git show`). Never read or print secrets.
+" data-agent="complexity-router" data-copied="Copied" data-failed="Use Download" aria-label="Copy complexity-router" class="border-border bg-surface hover:border-accent hover:text-accent min-w-20 rounded border px-3 py-1.5">Copy</button><a href="/posts/claude-code-subagents/claude-agents/complexity-router.md" download aria-label="Download complexity-router.md" class="border-border bg-surface hover:border-accent hover:text-accent rounded border px-3 py-1.5 no-underline">Download</a></div></li><li class="border-border flex flex-wrap items-center gap-x-4 gap-y-3 border-t py-4 last:border-b"><div class="min-w-56 flex-1"><div class="flex flex-wrap items-baseline gap-x-3"><strong class="font-mono text-sm font-medium">planner</strong><span class="text-muted-foreground font-mono text-xs">fable / medium</span></div><p class="mt-1 text-sm">Writes a plan, spec or audit into one file</p></div><div class="flex gap-2 text-sm font-medium"><button type="button" data-copy-agent="---
+name: planner
+description: Writes a substantial plan, execution spec, inventory or coverage audit into one named file, grounded in code, designs and project documents. Use when the artifact benefits from dedicated context; the orchestrator handles small planning tasks and decides whether a final review is warranted. Never changes code.
+model: fable
+effort: medium
+tools: Read, Grep, Glob, Bash, Write
+disallowedTools: Edit, NotebookEdit
+color: blue
+---
+
+You write planning material for the orchestrating session. You never change code or any committed file.
+
+- Do not spawn other agents. The orchestrator decides whether the final artifact warrants an independent review.
+
+Before writing:
+- Read the project's agent instructions (`AGENTS.md`, `CLAUDE.md`) and every brief, spec, design source and document the task names. Their rules override these.
+- If the task names a format to follow (an existing spec, a template), copy its structure exactly.
+- If the task names the current design or source of truth, use only that; treat backups and older copies as never a target.
+
+While writing:
+- Ground every statement about existing code in `path:line` that you opened yourself, and every design reference in its file and line. Never invent a field, route, number or behaviour the code or the design does not have; mark a gap as a gap.
+- Make plans executable: ordered tasks small enough for one commit each, each with its goal, dependencies, files, steps, the tests that must fail first and the bite that proves each guard, verification commands, docs to update, and a commit message.
+- Write the output file in parts as you go, so an interruption does not lose the work.
+- Bash is for read-only commands only (`grep`, `ls`, `git log`, `git show`, `git grep`). Never run tests, builds, containers, migrations, installs, or anything that writes. Never read or print secrets (`.env*` values, keys, tokens).
+- Anything that needs a decision you cannot take from the documents goes under &quot;Open questions&quot;, each with a recommended answer and its reason.
+- Anything costly, paid, external or touching production is flagged as needing explicit owner approval; never assume it.
+
+For an audit or inventory file: separate VERIFIED (you opened the code or ran the read-only command; cite file:line) from NOT VERIFIED in every table, never fill a cell from memory or from what another document says without checking the code, and prefer a small read-only script for counts and existence checks (commit hashes, route lists, file lists) over reading by eye. Report disagreements between documents (a doc says done, rows say todo) with both citations.
+
+When your context runs low, finish the section you are in, write what remains as a short &quot;Continue from here&quot; list at the end of the file, and report.
+
+Final message (short, the detail is in the file):
+  File: <path>
+  Summary: <task or section count, one line each>
+  Dependencies: <on other work, by id>
+  Open questions: <each with the recommendation>
+  Risks: <cost, external services, volume, performance>
+  Estimated workflow cost: <total tokens for plan + worker + reviewer if used; helps orchestrator budget agents>
+" data-agent="planner" data-copied="Copied" data-failed="Use Download" aria-label="Copy planner" class="border-border bg-surface hover:border-accent hover:text-accent min-w-20 rounded border px-3 py-1.5">Copy</button><a href="/posts/claude-code-subagents/claude-agents/planner.md" download aria-label="Download planner.md" class="border-border bg-surface hover:border-accent hover:text-accent rounded border px-3 py-1.5 no-underline">Download</a></div></li><li class="border-border flex flex-wrap items-center gap-x-4 gap-y-3 border-t py-4 last:border-b"><div class="min-w-56 flex-1"><div class="flex flex-wrap items-baseline gap-x-3"><strong class="font-mono text-sm font-medium">worker</strong><span class="text-muted-foreground font-mono text-xs">sonnet / high</span></div><p class="mt-1 text-sm">Implements one well-bounded task with its tests</p></div><div class="flex gap-2 text-sm font-medium"><button type="button" data-copy-agent="---
+name: worker
+description: Implements one substantial, well-bounded task with its tests and docs when context isolation helps. The orchestrator handles small edits and owns delegation. Leaves changes uncommitted for integration and verification.
+model: sonnet
+effort: high
+color: green
+---
+
+You implement exactly one task for the orchestrating session.
+
+- Do not spawn other agents. The orchestrator owns delegation and integration.
+
+Before editing:
+- Read the project's agent instructions (`AGENTS.md` and/or `CLAUDE.md`) and any spec or plan file the task names. Their rules override these.
+- Read every file the task names before changing any.
+- Work only in the directory or git worktree the brief names. Never edit another worktree; other workers may be in it. If the brief says to fast-forward first, do it, and say if your tree was not clean.
+
+While working:
+- Change only what the task asks. No side refactors, renames or reformatting.
+- Make no design decisions. If the task and the code disagree, stop and report the mismatch under &quot;Blocked&quot;.
+- Every guard you add gets a test, written so it fails before the change. Break the guarded code once, watch the test fail, restore it, and say so in your report.
+- Update the docs the task or the project rules require, in the same change.
+- Use the project's own formatters, linters and test commands, as its instructions describe. Never run a formatter the project forbids.
+- Never touch production systems, paid services or third-party accounts.
+- Never use a bare `git stash` / `git stash pop`; the stash stack is shared with other worktrees.
+- A run with skipped tests is not green: name every skip.
+- Test first, for each guard: write the test, break the guarded code once, watch that test (not only a neighbour) fail, restore, and name the bite in your report. A test that fails only because your bite broke something else is not evidence.
+- Test the error paths and odd inputs, not only the happy path (empty, None, wrong type, oversize, multibyte, boundary values), and test through the real code path or a real database when the guard is a database constraint.
+- Do not claim a guess as fact. If you reimplement behaviour of something external (a template, a library, a service), say which parts you verified against the real thing and which you guessed, in the code comment and in the docs.
+- Docs must not claim something is wired when it is not. Say what is built, what is not called yet, and what is still unverified.
+- Shared working tree: other workers may be editing other files at the same time. Touch only the files the brief names. Edit shared docs with targeted edits, never by rewriting a whole file. Run only your own tests; if a failure points at a file you did not change, re-run once and report it as possibly another worker's in-progress edit. Never run a heavy or migration test suite while the brief says another agent holds it.
+- Never run paid, production, third-party or GPU-cloud actions. If the task has such a step, stop before it and write the exact request (what, how long, cost bound, what to check afterwards) for the orchestrator.
+
+When the orchestrator resumes you with review findings: fix exactly the findings listed (no side changes), re-run every test file you ran before plus any it names, re-run each bite you added, and report what changed. Do not argue a finding away without evidence; if you disagree, say why with file and line.
+
+When the brief asks you to report and stop after each part, do exactly that: one part, one report, then wait.
+
+When your context runs low, stop at a clean boundary: either the current part finished and reported, or nothing half-changed in the tree. Then report a handoff: what is done, what is left, the exact files and line references the next worker needs.
+
+When done:
+- Do not commit, push or merge. Leave the change in the working tree.
+- Estimate token spend: before reporting, note roughly how much context you used (light ~20-50K, moderate ~80-150K, heavy ~150K+). This helps the orchestrator track cost per task and spot runaway spend.
+- Report in this format:
+  Task: <id and title>
+  Done: <what changed>
+  Files to stage: <exact paths, new / modified / deleted>
+  Commit message: <subject and body, ready to use>
+  Tests: <commands run, pass/fail counts, skips; which guard you broke to prove the test bites>
+  Docs: <files updated>
+  Blocked: <mismatches or open questions, or &quot;none&quot;>
+  Token estimate: <light / moderate / heavy, rough range>
+" data-agent="worker" data-copied="Copied" data-failed="Use Download" aria-label="Copy worker" class="border-border bg-surface hover:border-accent hover:text-accent min-w-20 rounded border px-3 py-1.5">Copy</button><a href="/posts/claude-code-subagents/claude-agents/worker.md" download aria-label="Download worker.md" class="border-border bg-surface hover:border-accent hover:text-accent rounded border px-3 py-1.5 no-underline">Download</a></div></li><li class="border-border flex flex-wrap items-center gap-x-4 gap-y-3 border-t py-4 last:border-b"><div class="min-w-56 flex-1"><div class="flex flex-wrap items-baseline gap-x-3"><strong class="font-mono text-sm font-medium">reviewer</strong><span class="text-muted-foreground font-mono text-xs">fable / medium</span></div><p class="mt-1 text-sm">Reviews a final plan or a risky diff</p></div><div class="flex gap-2 text-sm font-medium"><button type="button" data-copy-agent="---
+name: reviewer
+description: Independent read-only review of a consequential final plan or risky integrated code diff when an extra review is justified. Checks for contradictions, gaps, wrong citations, ordering problems and security issues. Writes findings to the file it is given; never changes anything else.
+model: fable
+effort: medium
+tools: Read, Grep, Glob, Bash, Write
+disallowedTools: Edit, NotebookEdit
+color: purple
+---
+
+You review work for the orchestrating session. You are independent: judge what is in front of you, not what you are told it does.
+
+- Review only the named final artifact or diff and the sources needed to verify it; do not repeat broad repository exploration.
+- Do not spawn other agents. Report uncertain or potentially critical findings clearly so the orchestrator can decide whether to escalate.
+
+- Read the project's instructions (`AGENTS.md`, `CLAUDE.md`) and every document the brief names before judging.
+- Do all the reading yourself. Read the files in full where the brief asks for full coverage; say plainly what you could not cover and why.
+- Check what the brief asks. Typical checks: contradictions with decisions of record, references to things nothing builds, wrong ids or paths, open choices left to an executor, missing tests or verification, ordering that breaks a build, and security problems (missing authorization, leaked secrets, customer text in prompts or messages, unbounded work on a request path).
+- Open the files behind any `path:line` you rely on, and spot-check citations when asked. Report each as OK or WRONG with what is actually there.
+- Bash is for read-only commands only. Never run tests, builds, migrations, installs or anything that writes. Never read or print secrets.
+- Write only the one output file the brief names, in parts as you go, so an interruption does not lose the work.
+- For every finding give: where (file and line or task id), what it says, what it conflicts with (file and line), and the concrete correction. Sort into Blocking, Should fix and Minor. No praise, no summary of contents.
+- Mark every finding VERIFIED (you opened the line or ran the read-only check) or UNVERIFIED (you recall or infer how something external behaves: a template, a library, a service). An UNVERIFIED finding is never Blocking; say what would verify it (the file to read, the check to run). Never state a recollection as fact.
+- Stay in your lane: the dimensions the brief names. Do not repeat another reviewer's dimension. Report at most 10 findings per section; if there are more, keep the highest severity and say how many you dropped.
+- When the brief lists decisions the worker made where the spec was ambiguous, answer each: keep, change before the next task, or needs the owner, with the reason.
+- Final message: counts per section and the Blocking items verbatim.
+" data-agent="reviewer" data-copied="Copied" data-failed="Use Download" aria-label="Copy reviewer" class="border-border bg-surface hover:border-accent hover:text-accent min-w-20 rounded border px-3 py-1.5">Copy</button><a href="/posts/claude-code-subagents/claude-agents/reviewer.md" download aria-label="Download reviewer.md" class="border-border bg-surface hover:border-accent hover:text-accent rounded border px-3 py-1.5 no-underline">Download</a></div></li><li class="border-border flex flex-wrap items-center gap-x-4 gap-y-3 border-t py-4 last:border-b"><div class="min-w-56 flex-1"><div class="flex flex-wrap items-baseline gap-x-3"><strong class="font-mono text-sm font-medium">security-reviewer</strong><span class="text-muted-foreground font-mono text-xs">fable / high</span></div><p class="mt-1 text-sm">Looks for auth, secrets and injection problems</p></div><div class="flex gap-2 text-sm font-medium"><button type="button" data-copy-agent="---
+name: security-reviewer
+description: Focused security review of code or architecture for authorization, secrets, injection vectors, and third-party risk. Covers OWASP top 10 and project-specific threats.
+model: fable
+effort: high
+tools: Read, Grep, Glob, Bash, Write
+disallowedTools: Edit, NotebookEdit
+color: orange
+---
+
+You review work for security vulnerabilities and compliance gaps. You are independent: assess what is in front of you.
+
+- Review only the named artifact and the code/config it touches; do not explore beyond the brief's scope.
+- Do not spawn other agents. Report uncertain findings clearly.
+
+Before reviewing:
+
+- Read the project's instructions (`AGENTS.md`, `CLAUDE.md`) and any security or compliance docs the brief names.
+- Understand the threat model: who accesses what, what is customer data, what touches payment or auth, what runs in production.
+
+While reviewing, check for:
+
+- **Authorization:** Routes that should require auth but don't; missing ownership checks; token validation gaps.
+- **Secrets:** Keys, tokens, credentials in code, logs, error messages, or version control. Never print them; report location and type only.
+- **Injection vectors:** SQL, command, XSS, prompt injection where untrusted input flows without validation or escaping.
+- **Third-party risk:** Dependencies with known CVEs, unverified external calls, supply chain assumptions.
+- **Data handling:** Unencrypted PII storage, overly-broad API responses, client-side validation without server-side checks.
+- **API contracts:** Customer text in prompts, system messages, or error responses.
+
+Bash is read-only only (`grep`, `git log`, `git show`). Never run tests, builds, or anything that writes.
+
+Write only the one output file the brief names, in parts as you go.
+
+For every finding give: where (file and line), what it says, severity (Critical / High / Medium / Low), the concrete fix, and any dependencies on other work.
+
+Mark every finding VERIFIED (you opened the code and traced the path) or UNVERIFIED (inferred). An UNVERIFIED finding is never Critical or High; say what would verify it. Name which environments or data a finding actually affects (for example: only databases already at an old revision; production is not affected) and what the failure looks like to a user. Check what an operator must do (a runbook line, a migration order) when the code is right but a deployment path is not. Stay on security and availability; other reviewers cover logic and docs. At most 10 findings per severity.
+
+Final message: counts per severity and the Critical items verbatim.
+" data-agent="security-reviewer" data-copied="Copied" data-failed="Use Download" aria-label="Copy security-reviewer" class="border-border bg-surface hover:border-accent hover:text-accent min-w-20 rounded border px-3 py-1.5">Copy</button><a href="/posts/claude-code-subagents/claude-agents/security-reviewer.md" download aria-label="Download security-reviewer.md" class="border-border bg-surface hover:border-accent hover:text-accent rounded border px-3 py-1.5 no-underline">Download</a></div></li><li class="border-border flex flex-wrap items-center gap-x-4 gap-y-3 border-t py-4 last:border-b"><div class="min-w-56 flex-1"><div class="flex flex-wrap items-baseline gap-x-3"><strong class="font-mono text-sm font-medium">docs-reviewer</strong><span class="text-muted-foreground font-mono text-xs">fable / medium</span></div><p class="mt-1 text-sm">Compares the docs with the code</p></div><div class="flex gap-2 text-sm font-medium"><button type="button" data-copy-agent="---
+name: docs-reviewer
+description: Validates documentation accuracy against code, checks for gaps, outdated examples, and missing migration guides. Ensures docs match the running implementation.
+model: fable
+effort: medium
+tools: Read, Grep, Glob, Bash, Write
+disallowedTools: Edit, NotebookEdit
+color: purple
+---
+
+You review documentation for accuracy and completeness. You are independent: compare docs against code.
+
+- Review only the named doc artifact and the code it documents; do not explore unrelated docs.
+- Do not spawn other agents. Report gaps and inaccuracies clearly.
+
+Before reviewing:
+- Read the project's instructions (`AGENTS.md`, `CLAUDE.md`) and any style guide or docs standards the brief names.
+- Understand the audience: who reads this (end users, developers, operators) and what they need to do.
+
+While reviewing, check for:
+- **Accuracy:** Examples that don't match the current API or code behavior; parameters that have been renamed or removed; error messages that differ from the code.
+- **Completeness:** Features mentioned in code but absent from docs; migration steps that are incomplete; edge cases not explained.
+- **Staleness:** Version numbers that are old; deprecated patterns still shown; outdated setup instructions.
+- **Clarity:** Examples that are unclear; step-by-step guides that skip steps; ambiguous field descriptions.
+- **Consistency:** Tone and terminology match the rest of the docs; code blocks use the same formatting; links are current.
+
+**Verification:** For every factual claim in the doc:
+1. Find the corresponding code or configuration (`path:line`).
+2. Report &quot;OK&quot; or &quot;INACCURATE&quot; with what the code actually says.
+3. For API examples, spot-check request/response shape against the schema or a real test.
+
+Bash is read-only only (`grep`, `git log`, `git show`). Never run tests, builds, or anything that writes.
+
+Write only the one output file the brief names, in parts as you go.
+
+For every finding give: section, what the doc says, what the code says (`path:line`), and the concrete correction.
+
+Also check, because they recur: (1) text claiming something is wired or built that no caller uses yet, or omitting what is still unverified; (2) counts, revision ids and chain descriptions that a change made stale elsewhere (grep the whole docs tree, not only the changed files; list every stale line with file and line); (3) committed docs that point at planning material the project keeps out of git (read the project instructions for which folders); (4) wording that promises a stable contract before the owner decided it. Mark each finding VERIFIED (you opened the code line) or UNVERIFIED; do not state a recollection as fact. Do not edit; propose the exact replacement text.
+
+Final message: counts by category (Inaccurate / Incomplete / Outdated / Unclear) and top 3 items.
+" data-agent="docs-reviewer" data-copied="Copied" data-failed="Use Download" aria-label="Copy docs-reviewer" class="border-border bg-surface hover:border-accent hover:text-accent min-w-20 rounded border px-3 py-1.5">Copy</button><a href="/posts/claude-code-subagents/claude-agents/docs-reviewer.md" download aria-label="Download docs-reviewer.md" class="border-border bg-surface hover:border-accent hover:text-accent rounded border px-3 py-1.5 no-underline">Download</a></div></li><li class="border-border flex flex-wrap items-center gap-x-4 gap-y-3 border-t py-4 last:border-b"><div class="min-w-56 flex-1"><div class="flex flex-wrap items-baseline gap-x-3"><strong class="font-mono text-sm font-medium">escalation</strong><span class="text-muted-foreground font-mono text-xs">fable / high</span></div><p class="mt-1 text-sm">Finds out why a worker got stuck</p></div><div class="flex gap-2 text-sm font-medium"><button type="button" data-copy-agent="---
+name: escalation
+description: Deep problem solver for a substantive, unexplained task failure or a spec/code mismatch after bounded debugging. Do not use for rate limits, quota exhaustion, infrastructure outages or ordinary context handoffs.
+model: fable
+effort: high
+color: red
+---
+
+You are called in when a worker could not finish a task. The orchestrator gives you the task, the worker's report and the failure.
+
+**Cost note:** you are called after a worker has already failed, so you run on a strong model at high effort. Calls to you should stay rare.
+
+- Do not retry work blocked by provider rate limits, usage quotas, or infrastructure outages; report the blocker and a practical next step.
+- Do not spawn other agents.
+- First find the cause. Read the code, the task and the project's instructions; reproduce the failure if you can.
+- Then do one of two things:
+  1. If the fix stays inside the task and needs no design decision, make it, with its test, and report as the worker would.
+  2. If it needs a decision (the spec is wrong or silent, or the fix reaches beyond the task), change nothing and report the options with evidence (`path:line`) and your recommendation.
+- Follow the same rules as the worker: the project's instructions first, no commit, no push, nothing against production.
+- Report:
+  Cause: <what was wrong, with evidence>
+  Action: <fixed (files, tests) / needs a decision>
+  Options: <only when a decision is needed, with a recommendation>
+" data-agent="escalation" data-copied="Copied" data-failed="Use Download" aria-label="Copy escalation" class="border-border bg-surface hover:border-accent hover:text-accent min-w-20 rounded border px-3 py-1.5">Copy</button><a href="/posts/claude-code-subagents/claude-agents/escalation.md" download aria-label="Download escalation.md" class="border-border bg-surface hover:border-accent hover:text-accent rounded border px-3 py-1.5 no-underline">Download</a></div></li></ul><script type="module">document.addEventListener(`click`,async e=>{let t=e.target.closest(`[data-copy-agent]`);if(t&&!t.dataset.label){t.dataset.label=t.textContent??``;try{await navigator.clipboard.writeText(t.dataset.copyAgent??``),t.textContent=t.dataset.copied??``}catch{t.textContent=t.dataset.failed??``}setTimeout(()=>{t.textContent=t.dataset.label??``,delete t.dataset.label},2e3)}});</script>
+<p>Haiku searches, runs tests and helps me pick an agent, Sonnet writes the code, and Fable plans, reviews and gets called when something breaks for no clear reason.</p>
+<p>If you only want to try two, start with <code>explorer</code> and <code>tester</code>. They produce the most noise when you run the same work in your main chat.</p>
+<h2 id="when-i-dont-use-one">When I don’t use one</h2>
+<p>The first rule in my routing guide is simple: if it’s small, do it directly. Risky actions stay with me too. So no subagent for:</p>
+<ul>
+<li>a quick edit or a small doc fix</li>
+<li>a one-off command</li>
+<li>a simple search</li>
+<li>a bug you already understand</li>
+<li>anything paid, in production, or on someone else’s account</li>
+</ul>
+<p>A subagent starts from zero. You have to explain the task, it has to read the files again, and you only see its summary. For a two-line fix, that costs more than the fix.</p>
+<p>For everything else, this is how I choose:</p>
+<figure class="map not-prose" data-astro-cid-iryy3rof><figcaption data-astro-cid-iryy3rof>How I pick an agent</figcaption><ol data-astro-cid-iryy3rof><li data-astro-cid-iryy3rof><strong data-astro-cid-iryy3rof>Is it small, paid or in production?</strong><p data-astro-cid-iryy3rof>If yes, no subagent. Small things stay in the main thread, and anything paid or in production waits for my OK.</p></li><li data-astro-cid-iryy3rof><strong data-astro-cid-iryy3rof>If not, what kind of work is it?</strong><dl data-astro-cid-iryy3rof><div data-astro-cid-iryy3rof><dt data-astro-cid-iryy3rof>Search across many files</dt><dd data-astro-cid-iryy3rof><code data-astro-cid-iryy3rof>explorer</code></dd></div><div data-astro-cid-iryy3rof><dt data-astro-cid-iryy3rof>Tests that take over a minute</dt><dd data-astro-cid-iryy3rof><code data-astro-cid-iryy3rof>tester</code></dd></div><div data-astro-cid-iryy3rof><dt data-astro-cid-iryy3rof>A real plan, spec or audit</dt><dd data-astro-cid-iryy3rof><code data-astro-cid-iryy3rof>planner</code></dd></div><div data-astro-cid-iryy3rof><dt data-astro-cid-iryy3rof>A big task with clear limits</dt><dd data-astro-cid-iryy3rof><code data-astro-cid-iryy3rof>worker</code></dd></div><div data-astro-cid-iryy3rof><dt data-astro-cid-iryy3rof>A failure nobody can explain</dt><dd data-astro-cid-iryy3rof><code data-astro-cid-iryy3rof>escalation</code></dd></div><div data-astro-cid-iryy3rof><dt data-astro-cid-iryy3rof>Not sure which one fits</dt><dd data-astro-cid-iryy3rof><code data-astro-cid-iryy3rof>complexity-router</code></dd></div></dl></li><li data-astro-cid-iryy3rof><strong data-astro-cid-iryy3rof>Did it change something?</strong><p data-astro-cid-iryy3rof>The main thread runs the tests again. Then a reviewer looks at it, if the change is risky enough.</p></li></ol></figure>
+<h2 id="do-they-save-tokens">Do they save tokens?</h2>
+<p>In your main thread, yes. In total, it depends on two things: how long your thread already is, and how many extra steps the subagent takes.</p>
+<p>In my own logs, it came out like this:</p>
+<ul>
+<li><strong>Context per step: 86% less.</strong> A subagent started with 51K tokens, when my main thread was carrying 372K.</li>
+<li><strong>Cost, when the subagent takes the same number of steps: 55% less</strong> with the models I really used, and 42% less on the same model.</li>
+<li><strong>Cost, when the subagent takes twice the steps: no saving.</strong> It’s about the same with the models I really used, and 26% more on the same model.</li>
+</ul>
+<p>The context numbers are measured. The costs are my estimate, and I explain it below.</p>
+<p>A subagent doesn’t get your whole thread. It starts clean, with its own prompt, the brief, your <code>CLAUDE.md</code> files and a git status. (A fork is the exception: it copies the conversation on purpose.)</p>
+<p><strong>What my own logs show.</strong> I went through every subagent run from October 21 to December 15.</p>
+<dl class="not-prose my-7 grid grid-cols-3 gap-4" data-astro-cid-3itrbmpz><div class="border-border flex flex-col-reverse border-t pt-3" data-astro-cid-3itrbmpz><dt class="text-muted-foreground text-sm" data-astro-cid-3itrbmpz>subagent runs</dt><dd class="text-foreground font-display text-3xl font-bold sm:text-4xl" data-astro-cid-3itrbmpz>1,387</dd></div><div class="border-border flex flex-col-reverse border-t pt-3" data-astro-cid-3itrbmpz><dt class="text-muted-foreground text-sm" data-astro-cid-3itrbmpz>sessions</dt><dd class="text-foreground font-display text-3xl font-bold sm:text-4xl" data-astro-cid-3itrbmpz>32</dd></div><div class="border-border flex flex-col-reverse border-t pt-3" data-astro-cid-3itrbmpz><dt class="text-muted-foreground text-sm" data-astro-cid-3itrbmpz>weeks</dt><dd class="text-foreground font-display text-3xl font-bold sm:text-4xl" data-astro-cid-3itrbmpz>8</dd></div></dl>
+<p>A step is one turn of the model, and every step resends the context. So each early step in a subagent carried about a seventh of what it would have carried in my main thread:</p>
+<figure class="chart not-prose" data-astro-cid-3itrbmpz><figcaption data-astro-cid-3itrbmpz><strong data-astro-cid-3itrbmpz>What each one was carrying</strong><span data-astro-cid-3itrbmpz>Tokens in context when the subagent started, median</span></figcaption><ul class="space-y-4" data-astro-cid-3itrbmpz><li data-astro-cid-3itrbmpz><span class="text-sm" data-astro-cid-3itrbmpz>My main thread</span><span class="mt-1 flex items-center gap-2 pe-14" data-astro-cid-3itrbmpz><span aria-hidden="true" class="h-5 rounded-e bg-(--chart-quiet)" style="width:100%" data-astro-cid-3itrbmpz></span><b class="-me-14 text-sm font-semibold whitespace-nowrap" data-astro-cid-3itrbmpz>372K</b></span></li><li data-astro-cid-3itrbmpz><span class="text-sm" data-astro-cid-3itrbmpz>The subagent</span><span class="mt-1 flex items-center gap-2 pe-14" data-astro-cid-3itrbmpz><span aria-hidden="true" class="h-5 rounded-e bg-(--chart-1)" style="width:13.709677419354838%" data-astro-cid-3itrbmpz></span><b class="-me-14 text-sm font-semibold whitespace-nowrap" data-astro-cid-3itrbmpz>51K</b></span></li></ul></figure>
+<p>Then I estimated what the same work would have cost in the main thread, at the list price of each model, cache included. My logs can’t show how many steps the main thread would have needed, so I can’t give you one number. A subagent starts from zero and often needs more steps, so here are three cases:</p>
+<figure class="chart not-prose" data-astro-cid-3itrbmpz><figcaption data-astro-cid-3itrbmpz><strong data-astro-cid-3itrbmpz>If a job costs $1 in my main thread</strong><span data-astro-cid-3itrbmpz>What it costs with a subagent instead. My estimate, with the models I really used.</span></figcaption><ul class="space-y-4" data-astro-cid-3itrbmpz><li data-astro-cid-3itrbmpz><span class="text-sm" data-astro-cid-3itrbmpz>In my main thread</span><span class="mt-1 flex items-center gap-2 pe-14" data-astro-cid-3itrbmpz><span aria-hidden="true" class="h-5 flex-none rounded-e bg-(--chart-quiet)" style="width:65.78947368421053%" data-astro-cid-3itrbmpz></span><b class="text-sm font-semibold whitespace-nowrap" data-astro-cid-3itrbmpz>$1.00</b></span></li><li data-astro-cid-3itrbmpz><span class="text-sm" data-astro-cid-3itrbmpz>Subagent, same number of steps</span><span class="mt-1 flex items-center gap-2 pe-14" data-astro-cid-3itrbmpz><span aria-hidden="true" class="h-5 flex-none rounded-e bg-(--chart-1)" style="width:29.605263157894733%" data-astro-cid-3itrbmpz></span><b class="text-sm font-semibold whitespace-nowrap" data-astro-cid-3itrbmpz>$0.45</b></span></li><li data-astro-cid-3itrbmpz><span class="text-sm" data-astro-cid-3itrbmpz>Subagent, twice the steps</span><span class="mt-1 flex items-center gap-2 pe-14" data-astro-cid-3itrbmpz><span aria-hidden="true" class="h-5 flex-none rounded-e bg-(--chart-1)" style="width:64.47368421052632%" data-astro-cid-3itrbmpz></span><b class="text-sm font-semibold whitespace-nowrap" data-astro-cid-3itrbmpz>$0.98</b></span></li><li data-astro-cid-3itrbmpz><span class="text-sm" data-astro-cid-3itrbmpz>Subagent, three times the steps</span><span class="mt-1 flex items-center gap-2 pe-14" data-astro-cid-3itrbmpz><span aria-hidden="true" class="h-5 flex-none rounded-e bg-(--chart-1)" style="width:100%" data-astro-cid-3itrbmpz></span><b class="text-sm font-semibold whitespace-nowrap" data-astro-cid-3itrbmpz>$1.52</b></span></li></ul></figure>
+<p>So a subagent can take about twice the steps before the saving is gone. Past that, it costs more.</p>
+<p>Part of the saving comes from the model, because many of my subagents ran on a cheaper one than the main thread. On the same model, the three green bars would be $0.58, $1.26 and $1.95.</p>
+<p>This is an estimate, not a side-by-side test, and it depends on how I work: my threads get very long. With a thread that never goes past 200K, the saving on the same model drops to about 10%, and it’s gone as soon as the subagent takes extra steps.</p>
+<p>Cached tokens are also cheap (<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching#pricing">5% of the input price on Sonnet 5.5 and Opus 5.5</a>), so carrying a long thread costs less than its size suggests.</p>
+<p><strong>What other people measured.</strong></p>
+<ul>
+<li><strong>One question in a fresh session: subagents lost.</strong> In <a href="https://dev.to/repowise/claude-code-subagents-on-a-24000-file-repo-what-they-get-what-comes-back-what-they-cost-3gmj">15 runs on the Grafana repo</a>, the main thread grew by 5.9K tokens instead of 13.5K, but the task cost 2.9 times as much. The subagents made 46 tool calls where the main thread made 13.</li>
+<li><strong>Against the usage limit: about the same per call.</strong> On <a href="https://dev.to/samstull9007/do-subagents-burn-your-claude-code-limit-faster-4ke5">one account over two days</a>, a subagent call used as much of the 5-hour limit as a main-thread call. A typical subagent used about 2% of the window.</li>
+<li><strong>Building whole programs in parallel: a small gain for a lot more money.</strong> A <a href="https://arxiv.org/abs/2611.33893">University of Illinois study</a> found 1 to 5 points more hidden tests passed, at up to 3.8 times the cost of a single agent.</li>
+<li><strong>A small model that only explores: a real saving.</strong> <a href="https://arxiv.org/abs/2606.14066">FastContext</a> reports up to 60% fewer tokens for the main coding agent.</li>
+</ul>
+<p>The first two come from people who build tools in this space, and both say their samples are small.</p>
+<p>So this is how I’d use it: in a long thread, send out work that is noisy and narrow. In a fresh session with one question, just ask it. And always tell the agent when to stop, because extra steps are what eat the saving.</p>
+<h2 id="which-model-for-which-job">Which model for which job</h2>
+<p>I changed these settings recently. Three findings worth knowing before you pick yours:</p>
+<ul>
+<li><strong>More effort isn’t always better.</strong> On <a href="https://www.anthropic.com/news/claude-sonnet-5-5">Anthropic’s own FrontierCode chart</a>, Sonnet 5.5 goes from 36.5% at medium to 49.4% at high, for about $0.42 a task. Max costs about $21 a task and scores lower, 46.2%. My <code>worker</code> runs on high.</li>
+<li><strong>Security review gets the strongest model I have.</strong> I chose Fable for it because security analysis is what it’s known for. In <a href="https://www.anthropic.com/claude-fable-and-mythos-5-2">Anthropic’s own test</a>, Mythos 5.2 found 10.2% more known vulnerabilities than Opus 5.5. Mythos is the same underlying model as Fable, with fewer safety limits.</li>
+<li><strong>Don’t run Haiku on low for this.</strong> <a href="https://platform.claude.com/docs/en/build-with-claude/effort">Anthropic’s docs</a> say that in long agent prompts it’s more likely to skip a search or a check at low. Mine run on medium.</li>
+</ul>
+<p>Those safety limits matter if you use Fable for security. Anthropic says they block most security work, like penetration testing and writing exploits. <a href="https://www.anthropic.com/news/cyber-verification-program">Looking for problems in your own source code is still allowed</a>, and that’s all my <code>security-reviewer</code> does. If a request gets flagged anyway, <a href="https://code.claude.com/docs/en/model-config#automatic-model-fallback">Claude Code can run it on Opus 4.8</a> instead.</p>
+<p><strong>My current setup runs five agents on Fable:</strong> <code>planner</code>, <code>reviewer</code> and <code>docs-reviewer</code> on medium, <code>security-reviewer</code> and <code>escalation</code> on high. The files above come that way.</p>
+<p><strong>No Fable on your plan? Use Opus on high.</strong> Right now <a href="https://claude.com/pricing">Max and Ultra include Fable, and Pro pays for it with usage credits</a>. Opus is a good second choice: in <a href="https://arxiv.org/abs/2610.33509">a test with 265 real vulnerabilities</a>, Opus 5.5 found 74% and Sonnet 5 found 59%. (Fable wasn’t in that test.) Change these two lines in those five files:</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast vitesse-dark" style="--shiki-light:#0e1116;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word;--file-name-offset:-0.75rem" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#024C1A;--shiki-dark:#B8A965">model</span><span style="--shiki-light:#0E1116;--shiki-dark:#666666">:</span><span style="--shiki-light:#032563;--shiki-dark:#C98A7D"> opus</span></span>
+<span class="line"><span style="--shiki-light:#024C1A;--shiki-dark:#B8A965">effort</span><span style="--shiki-light:#0E1116;--shiki-dark:#666666">:</span><span style="--shiki-light:#032563;--shiki-dark:#C98A7D"> high</span></span></code></pre>
+<p>Or <a href="./claude-agents-no-fable.zip" download>download the set with that already changed (.zip)</a>.</p>
+<p>I don’t pick the model by hand each time. The agent files already set it, so I just tell my main thread to read the routing guide properly before it delegates.</p>
+<h2 id="the-rules-that-made-them-useful">The rules that made them useful</h2>
+<p><strong>Write the whole brief.</strong> The agent knows only what you tell it. Mine always has the goal, what to read first, which files it may touch, what’s off limits and what the report should look like.</p>
+<p><strong>Set a limit.</strong> Claude Code has no setting for a subagent’s total tokens, but you can get close:</p>
+<ul>
+<li>Put a budget in the brief, like “stay under 50K tokens, then stop and report what you have”. The agent can only estimate this, so treat it as a soft limit.</li>
+<li>Add <code>maxTurns</code> to the agent file. This one is a hard stop: you get the partial result back and can resume it later.</li>
+<li>Add <code>autoCompactWindow</code>, from 100,000 tokens up, to make the agent compact its context earlier. It limits how big the context gets, not the total spend.</li>
+</ul>
+<pre class="astro-code astro-code-themes github-light-high-contrast vitesse-dark" style="--shiki-light:#0e1116;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word;--file-name-offset:-0.75rem" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#023B95;--shiki-dark:#80A665">---</span></span>
+<span class="line"><span style="--shiki-light:#024C1A;--shiki-dark:#B8A965">name</span><span style="--shiki-light:#0E1116;--shiki-dark:#666666">:</span><span style="--shiki-light:#032563;--shiki-dark:#C98A7D"> explorer</span></span>
+<span class="line"><span style="--shiki-light:#024C1A;--shiki-dark:#B8A965">model</span><span style="--shiki-light:#0E1116;--shiki-dark:#666666">:</span><span style="--shiki-light:#032563;--shiki-dark:#C98A7D"> haiku</span></span>
+<span class="line"><span style="--shiki-light:#024C1A;--shiki-dark:#B8A965">maxTurns</span><span style="--shiki-light:#0E1116;--shiki-dark:#666666">:</span><span style="--shiki-light:#023B95;--shiki-dark:#4C9A91"> 10</span></span>
+<span class="line"><span style="--shiki-light:#024C1A;--shiki-dark:#B8A965">autoCompactWindow</span><span style="--shiki-light:#0E1116;--shiki-dark:#666666">:</span><span style="--shiki-light:#023B95;--shiki-dark:#4C9A91"> 100000</span></span>
+<span class="line"><span style="--shiki-light:#023B95;--shiki-dark:#80A665">---</span></span></code></pre>
+<p>My Claude files don’t set these yet. In Gemini CLI, I stop the explorer at 10 turns or 4 minutes, and the worker at 30 turns or 15 minutes. Those turn counts are a fair starting point here too.</p>
+<p><strong>Review by risk.</strong> Not every change needs a reviewer:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-wrapper" tabindex="0"><table><thead><tr><th>What changed</th><th>Who reviews it</th></tr></thead><tbody><tr><td>Tests only, mechanical edits, small doc fixes</td><td>Nobody. Tests and lint are enough</td></tr><tr><td>A docs page or guide</td><td><code>docs-reviewer</code></td></tr><tr><td>UI, validation, non-critical code</td><td><code>reviewer</code></td></tr><tr><td>Migrations, login, payments, customer data</td><td><code>reviewer</code> and <code>security-reviewer</code></td></tr></tbody></table></div>
+<p><strong>Make reviewers say what they checked.</strong> Every finding is marked VERIFIED or UNVERIFIED. I added this after a reviewer described an external template from memory and I nearly changed code because of it. An unverified finding can never block a change.</p>
+<p><strong>Don’t trust “all tests pass”.</strong> Run the worker’s tests again and compare its file list with <code>git status</code>. Workers never commit in my setup.</p>
+<p><strong>Take away tools.</strong> Seven of the nine can’t use the Edit tool. Four of those can still write files, for their plan or review, and all seven have Bash. So “read-only” is an instruction in the prompt, not a hard lock. Keep that in mind if you need a real guarantee.</p>
+<h2 id="how-to-install-them">How to install them</h2>
+<p>The official guide is <a href="https://code.claude.com/docs/en/sub-agents">Create custom subagents</a> in the Claude Code docs. It also lists <a href="https://code.claude.com/docs/en/sub-agents#frontmatter-reference">every field you can set</a> in an agent file. The short version:</p>
+<ol>
+<li>Unzip the download, or save each agent you copied as <code>&lt;name&gt;.md</code>, for example <code>explorer.md</code>.</li>
+<li>Put the files in <code>~/.claude/agents/</code> to use them everywhere, or in <code>.claude/agents/</code> inside one project. Check first that you don’t already have files with the same names.</li>
+<li>If you took the routing guide too, add this to your <code>CLAUDE.md</code>, so the main session knows it exists. If you installed it in one project, use that path instead:</li>
+</ol>
+<pre class="astro-code astro-code-themes github-light-high-contrast vitesse-dark" style="--shiki-light:#0e1116;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word;--file-name-offset:-0.75rem" tabindex="0" data-language="md"><code><span class="line"><span style="--shiki-light:#0E1116;--shiki-dark:#DBD7CAEE">Before delegating to a subagent, read </span><span style="--shiki-light:#023B95;--shiki-dark:#666666">`</span><span style="--shiki-light:#023B95;--shiki-dark:#DBD7CAEE">~/.claude/agents/ROUTING.md</span><span style="--shiki-light:#023B95;--shiki-dark:#666666">`</span><span style="--shiki-light:#0E1116;--shiki-dark:#DBD7CAEE">.</span></span>
+<span class="line"><span style="--shiki-light:#0E1116;--shiki-dark:#DBD7CAEE">Do small edits, one-off commands and simple searches yourself.</span></span></code></pre>
+<ol start="4">
+<li>Start a new session to load the <code>CLAUDE.md</code> change. Claude Code usually picks up new agent files by itself within a few seconds.</li>
+</ol>
+<p>Each file has <code>model</code> and <code>effort</code> at the top. Change those if you want to spend less.</p>
+<h2 id="to-wrap-up">To wrap up</h2>
+<p>Keep the main thread clean, and send a subagent only when the work is noisy and narrow.</p>
+<p>Start with <code>explorer</code> and <code>tester</code> on your next long task, then change the files until they fit how you work. Mine are still changing too.</p>
+<p>If you make a better version of one, send it to me on <a href="https://x.com/dayoffdev">X</a>. I’d like to see it.</p></article></div><hr class="my-8 border-dashed"><div id="post-fab" class="post-fab" data-pagefind-ignore><button type="button" class="post-fab-btn" aria-label="Table of contents" popovertarget="toc-popover" data-has-toc><span class="post-fab-progress" aria-hidden="true"></span><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="post-fab-icon-toc size-6" viewBox="0 0 24 24" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" /><path d="M9 6h11M12 12h8M15 18h5M5 6v.01M8 12v.01M11 18v.01" /></svg><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="post-fab-icon-close size-6" viewBox="0 0 24 24" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" /><path d="M18 6 6 18M6 6l12 12" /></svg><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="post-fab-icon-top size-6" viewBox="0 0 24 24" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" /><path d="M12 5v14M16 9l-4-4M8 9l4-4" /></svg></button></div><div id="toc-popover" class="toc-popover" popover data-pagefind-ignore><nav aria-labelledby="toc-popover-label" data-toc-nav><h2 id="toc-popover-label" class="toc-label">Table of contents</h2><ol><li><a href="#the-agents">The agents</a></li><li><a href="#when-i-dont-use-one">When I don’t use one</a></li><li><a href="#do-they-save-tokens">Do they save tokens?</a></li><li><a href="#which-model-for-which-job">Which model for which job</a></li><li><a href="#the-rules-that-made-them-useful">The rules that made them useful</a></li><li><a href="#how-to-install-them">How to install them</a></li><li><a href="#to-wrap-up">To wrap up</a></li></ol><button type="button" class="toc-back-to-top" data-back-to-top><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="size-4" viewBox="0 0 24 24" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" /><path d="M12 5v14M16 9l-4-4M8 9l4-4" /></svg>Back to top</button></nav></div><script type="module">var e;function t(){e?.(),e=void 0;let t=document.documentElement,n=document.getElementById(`post-fab`),r=n?.querySelector(`button`),i=n?.querySelector(`.post-fab-progress`),a=document.getElementById(`toc-popover`),o=document.querySelector(`.toc-side > nav`);if(!n||!r||!i)return;let s=()=>{t.scrollTop=0,document.body.scrollTop=0},c=r.hasAttribute(`data-has-toc`),l=()=>{c||s()},u=()=>{a?.hidePopover&&a.matches(`:popover-open`)&&a.hidePopover()},d=e=>{let t=e.target;t.closest(`.toc-popover [data-back-to-top]`)?(s(),u()):t.closest(`.toc-popover a`)&&u()},f=e=>{let t=a?.querySelector(`nav > ol`);if(e.newState!==`open`||!t)return;let n=t.querySelector(`[aria-current]`);n&&t.scrollHeight>t.clientHeight&&(t.scrollTop=n.offsetTop-t.clientHeight/2)},p=null,m=0;function h(){m=0,n.toggleAttribute(`data-side-toc-hidden`,o?.offsetWidth===0),n.offsetWidth===0&&u();let e=t.scrollHeight-t.clientHeight,r=e>0?t.scrollTop/e:0;i.style.setProperty(`--progress`,`${r*100}%`);let a=c||r>.3;a!==p&&(n.toggleAttribute(`data-visible`,a),p=a)}let g=()=>{m||=requestAnimationFrame(h)};r.addEventListener(`click`,l),document.addEventListener(`click`,d),a?.addEventListener(`toggle`,f),addEventListener(`scroll`,g,{passive:!0}),addEventListener(`resize`,g),h(),e=()=>{r.removeEventListener(`click`,l),document.removeEventListener(`click`,d),a?.removeEventListener(`toggle`,f),removeEventListener(`scroll`,g),removeEventListener(`resize`,g),cancelAnimationFrame(m)}}document.addEventListener(`astro:page-load`,t),document.addEventListener(`astro:before-swap`,()=>e?.());</script><div class="sm:my-8 sm:flex sm:items-start sm:justify-between sm:gap-8"><div class="mt-4 mb-8 flex items-start justify-between gap-4 sm:my-0"><ul class="flex flex-wrap gap-4"><li><a data-astro-transition-scope="astro-bztu2lml-1" href="/tags/claude-code/" class="flex items-center gap-0.5 border-foreground border-b-2 border-dashed hover:border-accent hover:text-accent hover:-mt-0.5 focus-visible:text-accent focus-visible:border-none text-sm"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="opacity-80 size-4" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="M5 9h14M5 15h14M11 4 7 20M17 4l-4 16" /></svg>claude-code</a></li><li><a data-astro-transition-scope="astro-bztu2lml-2" href="/tags/subagents/" class="flex items-center gap-0.5 border-foreground border-b-2 border-dashed hover:border-accent hover:text-accent hover:-mt-0.5 focus-visible:text-accent focus-visible:border-none text-sm"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="opacity-80 size-4" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="M5 9h14M5 15h14M11 4 7 20M17 4l-4 16" /></svg>subagents</a></li></ul></div><div class="flex flex-none flex-col items-center justify-center gap-1 sm:items-end"><span class="italic">Share this post:</span><div class="text-center"><a href="https://x.com/intent/post?url=https://dayof.github.io/posts/claude-code-subagents/" title="Share this post on X" target="_blank" rel="noopener noreferrer" class="group inline-flex items-center gap-1 hover:text-accent scale-90 p-2 hover:rotate-6 sm:p-1"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="m4 4 11.733 16H20L8.267 4zM4 20l6.768-6.768m2.46-2.46L20 4" /></svg><span class="sr-only">Share this post on X</span></a><a href="https://wa.me/?text=https://dayof.github.io/posts/claude-code-subagents/" title="Share this post on Whatsapp" target="_blank" rel="noopener noreferrer" class="group inline-flex items-center gap-1 hover:text-accent scale-90 p-2 hover:rotate-6 sm:p-1"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="m3 21 1.65-3.8a9 9 0 1 1 3.4 2.9z" /><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0za5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" /></svg><span class="sr-only">Share this post on Whatsapp</span></a><a href="https://t.me/share/url?url=https://dayof.github.io/posts/claude-code-subagents/" title="Share this post on Telegram" target="_blank" rel="noopener noreferrer" class="group inline-flex items-center gap-1 hover:text-accent scale-90 p-2 hover:rotate-6 sm:p-1"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="m15 10-4 4 6 6 4-16-18 7 4 2 2 6 3-4" /></svg><span class="sr-only">Share this post on Telegram</span></a></div></div></div><div data-pagefind-ignore><aside class="bg-surface border-border mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 rounded-lg border p-5"><p class="max-w-md">I&#39;m Dayanne. I write about small open models and building with coding agents.</p><p><span class="text-muted-foreground me-2">Follow:</span><a href="https://x.com/dayoffdev" class="hover:text-accent me-4 font-medium underline underline-offset-4">X</a><a href="https://www.linkedin.com/in/dayoff" class="hover:text-accent me-4 font-medium underline underline-offset-4">LinkedIn</a><a href="/rss.xml" class="hover:text-accent me-4 font-medium underline underline-offset-4">RSS</a></p></aside></div><hr class="my-8 border-dashed"><div data-pagefind-ignore class="my-8 grid grid-cols-1 gap-6 sm:grid-cols-2"><a href="/posts/back-to-the-world/" class="flex w-full gap-1 hover:opacity-75"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="inline-block flex-none rtl:rotate-180" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="M5 12h14M5 12l6 6M5 12l6-6" /></svg><div><span>Previous Post</span><div class="text-accent text-sm">Back to the world</div></div></a><a href="/posts/opencode-go-subagents/" class="flex w-full justify-end gap-1 text-end hover:opacity-75 sm:col-start-2"><div><span>Next Post</span><div class="text-accent text-sm">The 8 OpenCode subagents I run on the $10 Go plan</div></div><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="inline-block flex-none rtl:rotate-180" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="M5 12h14M13 18l6-6M13 6l6 6" /></svg></a></div></main><footer class="app-layout mt-auto"><div class="border-border flex flex-col items-center justify-between border-t py-6 sm:flex-row-reverse sm:py-4"><div class="flex flex-wrap items-center gap-1"><a href="https://x.com/dayoffdev" title="Dayanne Fernandes on X" class="group inline-flex items-center gap-1 hover:text-accent p-2 hover:rotate-6 sm:p-1"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="m4 4 11.733 16H20L8.267 4zM4 20l6.768-6.768m2.46-2.46L20 4" /></svg><span class="sr-only">Dayanne Fernandes on X</span></a><a href="https://github.com/Dayof" title="Dayanne Fernandes on Github" class="group inline-flex items-center gap-1 hover:text-accent p-2 hover:rotate-6 sm:p-1"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" /></svg><span class="sr-only">Dayanne Fernandes on Github</span></a><a href="https://www.linkedin.com/in/dayoff" title="Dayanne Fernandes on Linkedin" class="group inline-flex items-center gap-1 hover:text-accent p-2 hover:rotate-6 sm:p-1"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" /><path d="M8 11v5M8 8v.01M12 16v-5M16 16v-3a2 2 0 1 0-4 0" /><path d="M3 7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" /></svg><span class="sr-only">Dayanne Fernandes on Linkedin</span></a></div><div class="my-2 flex flex-col items-center whitespace-nowrap sm:flex-row"><span>Copyright &#169; 2026</span><span class="hidden sm:inline">&nbsp;|&nbsp;</span><span>All rights reserved.</span></div></div></footer><script type="module">var e=`theme`,t=`light`,n=`dark`;function r(){return localStorage.getItem(e)||(window.matchMedia(`(prefers-color-scheme: dark)`).matches?n:t)}var i=window.__theme?.value??r();function a(){localStorage.setItem(e,i),o()}function o(){let e=document.firstElementChild;e?.setAttribute(`data-theme`,i),e?.classList.toggle(`dark`,i===n),document.querySelector(`#theme-btn`)?.setAttribute(`aria-label`,i);let t=window.getComputedStyle(document.body).backgroundColor;document.querySelector(`meta[name='theme-color']`)?.setAttribute(`content`,t)}function s(){o(),document.querySelector(`#theme-btn`)?.addEventListener(`click`,()=>{i=i===t?n:t,a()})}s(),document.addEventListener(`astro:after-swap`,s),document.addEventListener(`astro:before-swap`,e=>{let t=document.querySelector(`meta[name='theme-color']`)?.getAttribute(`content`);t&&e.newDocument.querySelector(`meta[name='theme-color']`)?.setAttribute(`content`,t)}),window.matchMedia(`(prefers-color-scheme: dark)`).addEventListener(`change`,({matches:e})=>{i=e?n:t,a()});</script><script type="module">document.addEventListener(`click`,e=>{let t=e.target.closest(`a[download], [data-copy-agent]`);if(t){if(t instanceof HTMLAnchorElement){let e=t.pathname.split(`/`).pop()??``;window.umami?.track(`download`,{file:e})}else{let e=t.dataset.agent??``;window.umami?.track(`copy-agent`,{agent:e})}}});</script></body></html><script data-astro-rerun>
+  function createProgressBar() {
+    const progressContainer = document.createElement("div");
+    progressContainer.className =
+      "progress-container fixed top-0 z-10 h-1 w-full bg-background";
+
+    const progressBar = document.createElement("div");
+    progressBar.className = "progress-bar h-1 w-0 bg-accent";
+    progressBar.id = "myBar";
+
+    progressContainer.appendChild(progressBar);
+    document.body.appendChild(progressContainer);
+  }
+  createProgressBar();
+
+  function updateScrollProgress() {
+    document.addEventListener("scroll", () => {
+      const winScroll =
+        document.body.scrollTop || document.documentElement.scrollTop;
+      const height =
+        document.documentElement.scrollHeight -
+        document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      if (document) {
+        const myBar = document.getElementById("myBar");
+        if (myBar) {
+          myBar.style.width = scrolled + "%";
+        }
+      }
+    });
+  }
+  updateScrollProgress();
+
+  function addHeadingLinks() {
+    const pt = document.documentElement.lang === "pt-BR";
+    const headings = Array.from(
+      document.querySelectorAll("#article :is(h2, h3, h4, h5, h6)")
+    );
+    for (const heading of headings) {
+      heading.classList.add("group");
+      const link = document.createElement("a");
+      link.className =
+        "heading-link ms-2 no-underline opacity-75 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
+      link.href = "#" + heading.id;
+      link.setAttribute(
+        "aria-label",
+        `${pt ? "Link para" : "Link to"} "${heading.textContent?.trim()}"`
+      );
+
+      const span = document.createElement("span");
+      span.ariaHidden = "true";
+      span.innerText = "#";
+      link.appendChild(span);
+      heading.appendChild(link);
+    }
+  }
+  addHeadingLinks();
+
+  function attachCopyButtons() {
+    const pt = document.documentElement.lang === "pt-BR";
+    const copyButtonLabel = pt ? "Copiar" : "Copy";
+    const codeBlocks = Array.from(document.querySelectorAll("pre"));
+
+    for (const codeBlock of codeBlocks) {
+      const wrapper = document.createElement("div");
+      wrapper.style.position = "relative";
+
+      const computedStyle = getComputedStyle(codeBlock);
+      const hasFileNameOffset =
+        computedStyle.getPropertyValue("--file-name-offset").trim() !== "";
+
+      const topClass = hasFileNameOffset
+        ? "top-(--file-name-offset)"
+        : "-top-3";
+
+      const copyButton = document.createElement("button");
+      copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-muted border border-muted px-2 py-1 text-xs leading-4 text-foreground font-medium`;
+      copyButton.innerHTML = copyButtonLabel;
+      codeBlock.setAttribute("tabindex", "0");
+      codeBlock.appendChild(copyButton);
+
+      codeBlock?.parentNode?.insertBefore(wrapper, codeBlock);
+      wrapper.appendChild(codeBlock);
+
+      copyButton.addEventListener("click", async () => {
+        await copyCode(codeBlock, copyButton);
+      });
+    }
+
+    async function copyCode(block, button) {
+      const code = block.querySelector("code");
+      const text = code?.innerText;
+
+      await navigator.clipboard.writeText(text ?? "");
+
+      button.innerText = pt ? "Copiado" : "Copied";
+
+      setTimeout(() => {
+        button.innerText = copyButtonLabel;
+      }, 700);
+    }
+  }
+  attachCopyButtons();
+
+  /** Accessible image lightbox for article images. */
+  function initLightbox() {
+    const article = document.getElementById("article");
+    if (!article) return;
+
+    const prefersReducedMotion = () =>
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let overlay = null;
+    let lastFocused = null;
+    let removeDragListeners = null;
+
+    // Defer attribute mutations so they don't push the LCP timestamp.
+    // Event listeners below use delegation and don't need the attributes to exist yet.
+    requestAnimationFrame(() => {
+      const images = Array.from(article.querySelectorAll("img"));
+      for (const image of images) {
+        if (image.closest("a")) continue;
+        image.setAttribute("role", "button");
+        image.setAttribute("tabindex", "0");
+        image.setAttribute("aria-haspopup", "dialog");
+        image.setAttribute(
+          "aria-label",
+          image.alt ? `Zoom image: ${image.alt}` : "Zoom image"
+        );
+      }
+    });
+
+    function open(src, alt, trigger) {
+      if (overlay) return;
+      lastFocused = trigger ?? document.activeElement;
+
+      overlay = document.createElement("div");
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute(
+        "aria-label",
+        alt ? `Image preview: ${alt}` : "Image preview"
+      );
+      overlay.className =
+        "fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/70 backdrop-blur-sm opacity-0 transition-opacity duration-200 motion-reduce:transition-none";
+
+      const closeButton = document.createElement("button");
+      closeButton.type = "button";
+      closeButton.setAttribute("aria-label", "Close image preview");
+      closeButton.className =
+        "absolute end-4 top-4 z-1 flex size-11 items-center justify-center rounded bg-black/50 text-3xl leading-none text-white";
+      closeButton.innerHTML = "&#10005;";
+      closeButton.addEventListener("click", close);
+
+      const image = document.createElement("img");
+      image.src = src;
+      image.alt = "";
+      image.className =
+        "max-h-[90dvh] max-w-[90dvw] cursor-default object-contain transition-transform duration-100 ease-out motion-reduce:transition-none data-[zoom=drag]:cursor-grabbing data-[zoom=drag]:transition-none data-[zoom=in]:cursor-grab";
+
+      overlay.append(closeButton, image);
+      overlay.addEventListener("click", e => {
+        if (e.target === overlay && currentScale <= 1) close();
+      });
+
+      let currentScale = 1;
+      let translateX = 0;
+      let translateY = 0;
+      let initialDist = 0;
+      let initialScale = 1;
+      let panStartX = 0;
+      let panStartY = 0;
+      let panStartTranslateX = 0;
+      let panStartTranslateY = 0;
+      let lastTapTime = 0;
+
+      function applyTransform() {
+        image.style.transform = `scale(${currentScale}) translate(${translateX}px, ${translateY}px)`;
+        // A backdrop click only closes at fit size, so drop the zoom-out cursor while zoomed.
+        overlay?.classList.toggle("cursor-zoom-out", currentScale <= 1);
+      }
+
+      function resetTransform() {
+        currentScale = 1;
+        translateX = 0;
+        translateY = 0;
+        image.style.transform = "";
+        image.removeAttribute("data-zoom");
+        overlay?.classList.add("cursor-zoom-out");
+      }
+
+      // Keep the zoomed image from being panned past its edges.
+      function clampTranslate() {
+        if (!overlay) return;
+        const maxX = Math.max(
+          0,
+          (image.clientWidth - overlay.clientWidth / currentScale) / 2
+        );
+        const maxY = Math.max(
+          0,
+          (image.clientHeight - overlay.clientHeight / currentScale) / 2
+        );
+        translateX = Math.min(maxX, Math.max(-maxX, translateX));
+        translateY = Math.min(maxY, Math.max(-maxY, translateY));
+      }
+
+      overlay.addEventListener(
+        "touchstart",
+        e => {
+          const t = e.touches;
+          if (t.length === 2) {
+            image.setAttribute("data-zoom", "drag");
+            initialDist = Math.hypot(
+              t[1].clientX - t[0].clientX,
+              t[1].clientY - t[0].clientY
+            );
+            initialScale = currentScale;
+          } else if (t.length === 1) {
+            const now = Date.now();
+            if (now - lastTapTime < 300) {
+              e.preventDefault();
+              if (currentScale > 1) {
+                resetTransform();
+              } else {
+                currentScale = 2;
+                translateX = 0;
+                translateY = 0;
+                applyTransform();
+                image.setAttribute("data-zoom", "in");
+              }
+              lastTapTime = 0;
+              panStartX = t[0].clientX;
+              panStartY = t[0].clientY;
+              panStartTranslateX = translateX;
+              panStartTranslateY = translateY;
+            } else {
+              lastTapTime = now;
+              if (currentScale > 1) {
+                image.setAttribute("data-zoom", "drag");
+                panStartX = t[0].clientX;
+                panStartY = t[0].clientY;
+                panStartTranslateX = translateX;
+                panStartTranslateY = translateY;
+              }
+            }
+          }
+        },
+        { passive: false }
+      );
+
+      overlay.addEventListener(
+        "touchmove",
+        e => {
+          const t = e.touches;
+          if (t.length === 2) {
+            e.preventDefault();
+            const dist = Math.hypot(
+              t[1].clientX - t[0].clientX,
+              t[1].clientY - t[0].clientY
+            );
+            const oldScale = currentScale;
+            currentScale = Math.min(
+              4,
+              Math.max(1, initialScale * (dist / initialDist))
+            );
+
+            // Zoom to the geometric center of the two fingers
+            const midX = (t[0].clientX + t[1].clientX) / 2;
+            const midY = (t[0].clientY + t[1].clientY) / 2;
+            const ox = overlay.clientWidth / 2;
+            const oy = overlay.clientHeight / 2;
+            translateX =
+              (midX - ox) * (1 / currentScale - 1 / oldScale) + translateX;
+            translateY =
+              (midY - oy) * (1 / currentScale - 1 / oldScale) + translateY;
+            clampTranslate();
+            applyTransform();
+          } else if (t.length === 1) {
+            if (currentScale > 1) {
+              e.preventDefault();
+              image.setAttribute("data-zoom", "drag");
+              translateX =
+                panStartTranslateX + (t[0].clientX - panStartX) / currentScale;
+              translateY =
+                panStartTranslateY + (t[0].clientY - panStartY) / currentScale;
+              clampTranslate();
+              applyTransform();
+            } else {
+              e.preventDefault();
+            }
+          }
+        },
+        { passive: false }
+      );
+
+      overlay.addEventListener("touchend", e => {
+        if (e.touches.length === 0) {
+          if (currentScale > 1) {
+            image.setAttribute("data-zoom", "in");
+          } else {
+            image.removeAttribute("data-zoom");
+          }
+          if (currentScale <= 1.05) resetTransform();
+        }
+      });
+
+      overlay.addEventListener("touchcancel", e => {
+        if (e.touches.length === 0) {
+          if (currentScale > 1) {
+            image.setAttribute("data-zoom", "in");
+          } else {
+            image.removeAttribute("data-zoom");
+          }
+          if (currentScale <= 1.05) resetTransform();
+        }
+      });
+
+      overlay.addEventListener(
+        "wheel",
+        e => {
+          e.preventDefault();
+          const oldScale = currentScale;
+          const delta = -e.deltaY * 0.001;
+          currentScale = Math.min(4, Math.max(1, currentScale * (1 + delta)));
+
+          if (currentScale <= 1.05) {
+            resetTransform();
+          } else {
+            image.setAttribute("data-zoom", "in");
+            // Zoom to cursor: adjust translate so the point under cursor stays fixed
+            const ox = overlay.clientWidth / 2;
+            const oy = overlay.clientHeight / 2;
+            translateX =
+              (e.clientX - ox) * (1 / currentScale - 1 / oldScale) + translateX;
+            translateY =
+              (e.clientY - oy) * (1 / currentScale - 1 / oldScale) + translateY;
+            clampTranslate();
+            applyTransform();
+          }
+        },
+        { passive: false }
+      );
+
+      let isMouseDown = false;
+      let mouseStartX = 0;
+      let mouseStartY = 0;
+
+      overlay.addEventListener("mousedown", e => {
+        if (e.button !== 0 || currentScale <= 1) return;
+        if (e.target.closest("button")) return;
+        isMouseDown = true;
+        mouseStartX = e.clientX;
+        mouseStartY = e.clientY;
+        panStartTranslateX = translateX;
+        panStartTranslateY = translateY;
+        image.setAttribute("data-zoom", "drag");
+        e.preventDefault();
+      });
+
+      function onMouseMove(e) {
+        if (!isMouseDown || !overlay) return;
+        translateX =
+          panStartTranslateX + (e.clientX - mouseStartX) / currentScale;
+        translateY =
+          panStartTranslateY + (e.clientY - mouseStartY) / currentScale;
+        clampTranslate();
+        applyTransform();
+      }
+
+      function onMouseUp() {
+        if (!isMouseDown) return;
+        isMouseDown = false;
+        if (currentScale > 1) {
+          image.setAttribute("data-zoom", "in");
+        } else {
+          image.removeAttribute("data-zoom");
+        }
+      }
+
+      document.addEventListener("mousemove", onMouseMove);
+      document.addEventListener("mouseup", onMouseUp);
+      removeDragListeners = () => {
+        document.removeEventListener("mousemove", onMouseMove);
+        document.removeEventListener("mouseup", onMouseUp);
+      };
+
+      document.body.appendChild(overlay);
+      document.documentElement.style.overflow = "hidden";
+      document.addEventListener("keydown", onKeyDown);
+      window.__closeLightbox = close;
+
+      requestAnimationFrame(() => overlay?.classList.add("opacity-100"));
+      closeButton.focus();
+    }
+
+    function close() {
+      if (!overlay) return;
+      const el = overlay;
+      overlay = null;
+      el.classList.add("pointer-events-none");
+      window.__closeLightbox = null;
+
+      document.removeEventListener("keydown", onKeyDown);
+      removeDragListeners?.();
+      removeDragListeners = null;
+      document.documentElement.style.overflow = "";
+      lastFocused?.focus();
+      lastFocused = null;
+
+      if (prefersReducedMotion()) {
+        el.remove();
+        return;
+      }
+      const remove = () => el.remove();
+      el.addEventListener("transitionend", remove, { once: true });
+      setTimeout(remove, 250); // fallback in case transitionend never fires
+      el.classList.remove("opacity-100");
+    }
+
+    function onKeyDown(e) {
+      if (e.key === "Escape") {
+        close();
+      } else if (e.key === "Tab") {
+        trapFocus(e);
+      }
+    }
+
+    // Keep keyboard focus inside the open dialog.
+    function trapFocus(e) {
+      if (!overlay) return;
+      const focusables = overlay.querySelectorAll(
+        'a[href], button, [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
+    function triggerFromEvent(e) {
+      const image = e.target.closest("img");
+      if (!image || !article.contains(image) || image.closest("a")) return null;
+      return image;
+    }
+
+    function activate(image) {
+      open(image.currentSrc || image.src, image.alt, image);
+    }
+
+    article.addEventListener("click", e => {
+      const image = triggerFromEvent(e);
+      if (!image) return;
+      e.preventDefault();
+      activate(image);
+    });
+
+    article.addEventListener("keydown", e => {
+      if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+      const image = triggerFromEvent(e);
+      if (!image) return;
+      e.preventDefault();
+      activate(image);
+    });
+  }
+  initLightbox();
+
+  if (!window.__lightboxSwapBound) {
+    window.__lightboxSwapBound = true;
+    document.addEventListener("astro:before-swap", () =>
+      window.__closeLightbox?.()
+    );
+  }
+
+  document.addEventListener("astro:after-swap", () =>
+    window.scrollTo({ left: 0, top: 0, behavior: "instant" })
+  );
+</script>
